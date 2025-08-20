@@ -744,6 +744,12 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         return snapshot.ownedMonitorsInfo;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws OpaqueFrameException if the target VM is unable to pop this frame
+     * (e.g. a virtual thread is suspended, but not at an event).
+     */
     public void popFrames(StackFrame frame) throws IncompatibleThreadStateException {
         // Note that interface-wise this functionality belongs
         // here in ThreadReference, but implementation-wise it
@@ -758,6 +764,12 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         ((StackFrameImpl)frame).pop();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws OpaqueFrameException if the target VM is unable to force the method to return
+     * (e.g. a virtual thread is suspended, but not at an event).
+     */
     public void forceEarlyReturn(Value returnValue) throws InvalidTypeException,
                                                            ClassNotLoadedException,
                                              IncompatibleThreadStateException {
@@ -784,10 +796,10 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         } catch (JDWPException exc) {
             switch (exc.errorCode()) {
             case JDWP.Error.OPAQUE_FRAME:
-                if (isVirtual() && !meth.isNative()) {
-                    throw new OpaqueFrameException();
-                } else {
+                if (meth.isNative()) {
                     throw new NativeMethodException();
+                } else {
+                    throw new OpaqueFrameException();
                 }
             case JDWP.Error.THREAD_NOT_SUSPENDED:
                 throw new IncompatibleThreadStateException(
