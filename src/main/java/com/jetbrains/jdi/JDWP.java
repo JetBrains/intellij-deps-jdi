@@ -2353,6 +2353,11 @@ public class JDWP {
          * or one of its superclasses, superinterfaces, or implemented interfaces. 
          * Access control is not enforced; for example, the values of private 
          * fields can be obtained.
+         * <p>
+         * When preview features are enabled in the target VM, 
+         * this command does not prevent a 
+         * <a href=../../api/java.base/java/lang/reflect/Field.html#isStrictInit()>strictly-initialized field<sup>PREVIEW</sup></a> 
+         * from being read before it has been initialized.
          */
         static class GetValues {
             static final int COMMAND = 6;
@@ -4781,6 +4786,11 @@ public class JDWP {
          * or one of its superclasses, superinterfaces, or implemented interfaces. 
          * Access control is not enforced; for example, the values of private 
          * fields can be obtained.
+         * <p>
+         * When preview features are enabled in the target VM, 
+         * this command does not prevent a 
+         * <a href=../../api/java.base/java/lang/reflect/Field.html#isStrictInit()>strictly-initialized field<sup>PREVIEW</sup></a> 
+         * from being read before it has been initialized.
          */
         static class GetValues {
             static final int COMMAND = 2;
@@ -6436,8 +6446,9 @@ public class JDWP {
          * language method. Forcing return on a thread with only one 
          * frame on the stack causes the thread to exit when resumed. 
          * <p>
-         * When preview features are enabled, the method can not be the 
-         * constructor of a value class.
+         * When preview features are enabled in the target VM, 
+         * the method can not be the constructor of a 
+         * <a href=../../api/java.base/java/lang/Class.html#isValue()>value class<sup>PREVIEW</sup></a>.
          * <p>
          * For void methods, the value must be a void value. 
          * For methods that return primitive values, the value's type must 
@@ -7777,8 +7788,10 @@ public class JDWP {
          * index can be determined for method arguments from the method 
          * signature without access to the local variable table information.) 
          * <p>
-         * When preview features are enabled, if the local variable is the 'this' 
-         * object and represents a value object under construction, the value returned 
+         * When preview features are enabled in the target VM, 
+         * if the local variable is the 'this' object and represents a 
+         * <a href=../../api/java.base/java/lang/Class.html#isValue()>value object<sup>PREVIEW</sup></a> 
+         * under construction, the value returned 
          * will be for a snapshot of the value object, not a reference to the actual 
          * value object under construction. Therefore the value returned will not reflect 
          * changes to the value object that happen later on during construction.
@@ -8011,7 +8024,9 @@ public class JDWP {
          * If the frame's method is static or native, the reply 
          * will contain the null object reference. 
          * <p>
-         * When preview features are enabled and 'this' represents a value object
+         * When preview features are enabled on the target VM, 
+         * if 'this' represents a 
+         * <a href=../../api/java.base/java/lang/Class.html#isValue()>value object<sup>PREVIEW</sup></a> 
          * under construction, the value returned will be for a snapshot of the 
          * value object, not a reference to the actual value object under 
          * construction. Therefore the value returned will not reflect 
