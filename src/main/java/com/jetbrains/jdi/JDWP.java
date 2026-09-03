@@ -3519,7 +3519,8 @@ public class JDWP {
          * Each field must be member of the class type 
          * or one of its superclasses, superinterfaces, or implemented interfaces. 
          * Access control is not enforced; for example, the values of private 
-         * fields can be set. Final fields cannot be set.
+         * fields can be set. Setting a final static field is permitted but may 
+         * result in an unexpected exception or a fatal crash. 
          * For primitive values, the value's type must match the 
          * field's type exactly. For object values, there must exist a 
          * widening reference conversion from the value's type to the
@@ -4892,7 +4893,8 @@ public class JDWP {
          * Each field must be member of the object's type 
          * or one of its superclasses, superinterfaces, or implemented interfaces. 
          * Access control is not enforced; for example, the values of private 
-         * fields can be set. 
+         * fields can be set. Setting a final instance field is permitted but may 
+         * result in an unexpected exception or a fatal crash. 
          * For primitive values, the value's type must match the 
          * field's type exactly. For object values, there must be a 
          * widening reference conversion from the value's type to the
@@ -6446,9 +6448,12 @@ public class JDWP {
          * language method. Forcing return on a thread with only one 
          * frame on the stack causes the thread to exit when resumed. 
          * <p>
-         * When preview features are enabled in the target VM, 
-         * the method can not be the constructor of a 
-         * <a href=../../api/java.base/java/lang/Class.html#isValue()>value class<sup>PREVIEW</sup></a>.
+         * When preview features are enabled in the target VM, the specified 
+         * thread's current frame can not be a constructor of a class with 
+         * <a href=../../api/java.base/java/lang/reflect/Field.html#isStrictInit()>
+         * strictly-initialized<sup>PREVIEW</sup></a> instance fields in the class 
+         * or any of its superclasses, or the class initializer of a class with 
+         * strictly-initialized static fields.
          * <p>
          * For void methods, the value must be a void value. 
          * For methods that return primitive values, the value's type must 
