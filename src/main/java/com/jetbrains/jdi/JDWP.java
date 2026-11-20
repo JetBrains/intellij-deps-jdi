@@ -7104,6 +7104,15 @@ public class JDWP {
          * from the target VM. The two exceptions to this are the VM Start Event and 
          * the VM Death Event which are automatically generated events - see 
          * <a href="#JDWP_Event_Composite">Composite Command</a> for further details.
+         * <p>
+         * When preview features are enabled in the target VM, 
+         * <a href="#JDWP_Event_Composite_eventKind_FieldAccess">Field Access</a> and 
+         * <a href="#JDWP_Event_Composite_eventKind_FieldModification">Field Modification</a> 
+         * events are not generated during construction of objects with 
+         * <a href="../../api/java.base/java/lang/reflect/Field.html#isStrictInit()">
+         * strictly-initialized<sup>PREVIEW</sup></a> instance fields or initialization 
+         * of classes with strictly-initialized static fields as detailed in the 
+         * event descriptions.
          */
         static class Set {
             static final int COMMAND = 1;
@@ -9322,6 +9331,17 @@ public class JDWP {
                  * Notification of a field access in the target VM. 
                  * Field modifications 
                  * are not considered field accesses. 
+                 * <p>
+                 * When preview features are enabled in the target VM, this event 
+                 * is not generated for an instance field if the event thread is 
+                 * executing a constructor for the object containing the field and 
+                 * the constructor's declaring class or any of its superclasses has 
+                 * <a href="../../api/java.base/java/lang/reflect/Field.html#isStrictInit()">
+                 * strictly-initialized<sup>PREVIEW</sup></a> instance fields. 
+                 * This event is also not generated for a static field when the thread 
+                 * accessing the field is initializing its declaring class and that 
+                 * class declares strictly-initialized static fields.
+                 * <p>
                  * Requires canWatchFieldAccess capability - see 
                  * <a href="#JDWP_VirtualMachine_CapabilitiesNew">CapabilitiesNew</a>.
                  */
@@ -9401,6 +9421,17 @@ public class JDWP {
 
                 /**
                  * Notification of a field modification in the target VM. 
+                 * <p>
+                 * When preview features are enabled in the target VM, this event 
+                 * is not generated for an instance field if the event thread is 
+                 * executing a constructor for the object containing the field and 
+                 * the constructor's declaring class or any of its superclasses has 
+                 * <a href="../../api/java.base/java/lang/reflect/Field.html#isStrictInit()">
+                 * strictly-initialized<sup>PREVIEW</sup></a> instance fields. 
+                 * This event is also not generated for a static field when the thread 
+                 * modifying the field is initializing its declaring class and that 
+                 * class declares strictly-initialized static fields.
+                 * <p>
                  * Requires canWatchFieldModification capability - see 
                  * <a href="#JDWP_VirtualMachine_CapabilitiesNew">CapabilitiesNew</a>.
                  */
