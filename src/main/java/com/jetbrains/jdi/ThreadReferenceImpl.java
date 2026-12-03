@@ -98,8 +98,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
     private volatile ThreadGroupReference threadGroup;
 
     // Whether a thread is a virtual thread or not is cached
-    private volatile boolean isVirtual;
-    private volatile boolean isVirtualCached;
+    private volatile Boolean isVirtual;
 
     // This is cached only while this one thread is suspended.  Each time
     // the thread is resumed, we abandon the current cache object and
@@ -809,8 +808,9 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
 
 //    @Override
     public boolean isVirtual() {
-        if (isVirtualCached) {
-            return isVirtual;
+        Boolean cached = isVirtual;
+        if (cached != null) {
+            return cached;
         }
         boolean result = false;
         if (vm.mayCreateVirtualThreads()) {
@@ -821,8 +821,22 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
             }
         }
         isVirtual = result;
-        isVirtualCached = true;
         return result;
+    }
+
+    public CompletableFuture<Boolean> isVirtualAsync() {
+        Boolean cached = isVirtual;
+        if (cached != null) {
+            return CompletableFuture.completedFuture(cached);
+        }
+        if (!vm.mayCreateVirtualThreads()) {
+            isVirtual = false;
+            return CompletableFuture.completedFuture(false);
+        }
+        return JDWP.ThreadReference.IsVirtual.processAsync(vm, this).thenApply(reply -> {
+            isVirtual = reply.isVirtual;
+            return reply.isVirtual;
+        });
     }
 
     public String toString() {
