@@ -41,6 +41,8 @@ package com.jetbrains.jdi;
 import java.io.IOException;
 import java.lang.reflect.InaccessibleObjectException;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import com.sun.jdi.JDIPermission;
@@ -57,10 +59,10 @@ public class VirtualMachineManagerImpl implements VirtualMachineManagerService {
     public static boolean TEST = false;
     private final List<Connector> connectors = new ArrayList<>();
     private LaunchingConnector defaultConnector = null;
-    private final List<VirtualMachine> targets = new ArrayList<>();
+    private final List<VirtualMachine> targets = new CopyOnWriteArrayList<>();
     private final ThreadGroup mainGroupForJDI;
     private ResourceBundle messages = null;
-    private int vmSequenceNumber = 0;
+    private final AtomicInteger vmSequenceNumber = new AtomicInteger();
     private static final int majorVersion = 9;
     private static final int minorVersion = 0;
 
@@ -185,9 +187,7 @@ public class VirtualMachineManagerImpl implements VirtualMachineManagerService {
         connectors.remove(connector);
     }
 
-    public synchronized VirtualMachine createVirtualMachine(
-                                        Connection connection,
-                                        Process process) throws IOException {
+    public VirtualMachine createVirtualMachine(Connection connection, Process process) throws IOException {
 
         if (!connection.isOpen()) {
             throw new IllegalStateException("connection is not open");
@@ -197,14 +197,18 @@ public class VirtualMachineManagerImpl implements VirtualMachineManagerService {
             System.err.println("Creating JB VirtualMachine");
         }
 
-        VirtualMachine vm;
+        VirtualMachineImpl vm;
         try {
-            vm = new VirtualMachineImpl(this, connection, process,
-                                                   ++vmSequenceNumber);
+            vm = new VirtualMachineImpl(this, connection, process, vmSequenceNumber.incrementAndGet());
         } catch (VMDisconnectedException e) {
             throw new IOException(e);
         }
-        targets.add(vm);
+        // The reader may have already called disposeVirtualMachine during initialization.
+        synchronized (this) {
+            if (vm.targetVM().isListening()) {
+                targets.add(vm);
+            }
+        }
         return vm;
     }
 

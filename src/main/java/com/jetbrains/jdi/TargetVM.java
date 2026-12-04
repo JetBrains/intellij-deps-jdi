@@ -88,6 +88,10 @@ public class TargetVM {
                 });
     }
 
+    boolean isListening() {
+        return shouldListen;
+    }
+
     void start() {
         readerThread.start();
     }
