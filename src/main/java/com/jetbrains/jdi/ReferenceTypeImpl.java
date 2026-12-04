@@ -218,7 +218,7 @@ public abstract class ReferenceTypeImpl extends TypeImpl implements ReferenceTyp
             throw exc.toJDIException();
         }
         setSignature(result.signature);
-        return result.genericSignature;
+        return result.genericSignature.isEmpty() ? null : result.genericSignature;
     }
 
     public ClassLoaderReference classLoader() {
