@@ -1,21 +1,56 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
 plugins {
     id 'java'
 }
 apply plugin: 'maven-publish'
 
-sourceCompatibility = JavaVersion.VERSION_17
-targetCompatibility = JavaVersion.VERSION_17
-
-task mainJar(type: Jar) {
-    from sourceSets.main.output
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
+configurations {
+    jdwpGenerator {
+        canBeConsumed = false
+    }
+}
+
+def mainJavaDir = layout.projectDirectory.dir('src/main/java')
+def jdwpTempDir = layout.buildDirectory.dir('tmp/generateJDWP')
+def generateJDWP = tasks.register('generateJDWP', JavaExec) {
+    description = 'Generates the JDI protocol classes from jdwp.spec.'
+    def spec = file('jdwpgen/jdwp.spec')
+    def generated = jdwpTempDir.get().file('JDWP.java').asFile.toPath()
+    def checkedIn = mainJavaDir.file('com/jetbrains/jdi/JDWP.java').asFile.toPath()
+
+    inputs.file(spec)
+    outputs.files(generated, checkedIn)
+    classpath = configurations.jdwpGenerator
+    mainClass = 'build.tools.jdwpgen.Main'
+    args spec, '-jdi', generated
+    doLast {
+        if (Files.notExists(checkedIn) || Files.mismatch(generated, checkedIn) != -1L) {
+            Files.copy(generated, checkedIn, StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+tasks.register('cleanGenerateJDWP', Delete) {
+    delete jdwpTempDir
+}
+
+sourceSets.main.java.setSrcDirs([files(mainJavaDir).builtBy(generateJDWP)])
+
 task sourceJar(type: Jar) {
+    archiveClassifier = 'sources'
     from sourceSets.main.java
 }
 
-artifacts {
-    archives mainJar, sourceJar
+tasks.named('assemble') {
+    dependsOn sourceJar
 }
 
 repositories {
@@ -23,8 +58,10 @@ repositories {
 }
 
 dependencies {
+    jdwpGenerator project(':jdwpgen')
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
@@ -34,18 +71,16 @@ test {
 publishing {
     publications {
         MyPublication(MavenPublication) {
-            artifactId 'jb-jdi'
-            groupId 'org.jetbrains.intellij.deps'
-            version '2.50'
-            artifact mainJar
-            artifact sourceJar {
-                classifier "sources"
-            }
+            artifactId = 'jb-jdi'
+            groupId = 'org.jetbrains.intellij.deps'
+            version = '2.50'
+            artifact tasks.jar
+            artifact sourceJar
         }
     }
     repositories {
         maven {
-            url "https://packages.jetbrains.team/maven/p/ij/intellij-dependencies"
+            url = uri("https://packages.jetbrains.team/maven/p/ij/intellij-dependencies")
             credentials {
                 username = System.getenv('INTELLIJ_DEPENDENCIES_BOT')
                 password = System.getenv('INTELLIJ_DEPENDENCIES_TOKEN')

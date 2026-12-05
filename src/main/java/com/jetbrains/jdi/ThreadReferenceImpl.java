@@ -54,7 +54,7 @@ import com.sun.jdi.Location;
 import com.sun.jdi.MonitorInfo;
 import com.sun.jdi.NativeMethodException;
 import com.sun.jdi.ObjectReference;
-//import com.sun.jdi.OpaqueFrameException;
+import com.sun.jdi.OpaqueFrameException;
 import com.sun.jdi.ReferenceType;
 import com.sun.jdi.StackFrame;
 import com.sun.jdi.ThreadGroupReference;
@@ -335,8 +335,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
             switch (exc.errorCode()) {
             case JDWP.Error.OPAQUE_FRAME:
                 assert isVirtual(); // can only happen with virtual threads
-                throw new InvalidStackFrameException("Opaque frame");
-//                throw new OpaqueFrameException();
+                throw new OpaqueFrameException();
             case JDWP.Error.THREAD_NOT_SUSPENDED:
                 assert isVirtual(); // can only happen with virtual threads
                 throw new IllegalThreadStateException("virtual thread not suspended");
@@ -786,8 +785,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
             switch (exc.errorCode()) {
             case JDWP.Error.OPAQUE_FRAME:
                 if (isVirtual() && !meth.isNative()) {
-                    throw new InvalidStackFrameException("Opaque frame");
-//                    throw new OpaqueFrameException();
+                    throw new OpaqueFrameException();
                 } else {
                     throw new NativeMethodException();
                 }
@@ -806,7 +804,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         }
     }
 
-//    @Override
+    @Override
     public boolean isVirtual() {
         Boolean cached = isVirtual;
         if (cached != null) {

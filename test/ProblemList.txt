@@ -19,4 +19,4 @@ com/sun/jdi/connect/spi/DebugUsingCustomConnector.java
 com/sun/jdi/connect/spi/GeneratedConnectors.java
 com/sun/jdi/connect/spi/JdiLoadedByCustomLoader.java
 
-com/sun/jdi/ResumeAfterThreadResumeCallTest.java 8274687 generic-all
+com/sun/jdi/SetLocalWhileThreadInNative.java JBR-8537 generic-all

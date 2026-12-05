@@ -1,2 +1,3 @@
 rootProject.name = 'jb-jdi'
+include 'jdwpgen'
 

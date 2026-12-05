@@ -542,8 +542,7 @@ public class StackFrameImpl extends MirrorImpl
                     }
                     // No native frames involved. Must have been due to thread
                     // not being mounted.
-                    throw new InvalidStackFrameException("Opaque frame");
-//                    throw new OpaqueFrameException();
+                    throw new OpaqueFrameException();
                 } else {
                     throw new NativeMethodException();
                 }

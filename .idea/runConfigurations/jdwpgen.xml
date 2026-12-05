@@ -1,10 +1,14 @@
 <component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="jdwpgen" type="Application" factoryName="Application">
-    <option name="MAIN_CLASS_NAME" value="build.tools.jdwpgen.Main" />
-    <module name="jdwpgen.main" />
-    <option name="PROGRAM_PARAMETERS" value="jdwpgen/jdwp.spec -jdi src/main/java/com/jetbrains/jdi/JDWP.java" />
-    <method v="2">
-      <option name="Make" enabled="true" />
-    </method>
+  <configuration default="false" name="jdwpgen" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="externalProjectPath" value="$PROJECT_DIR$" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="taskNames">
+        <list>
+          <option value=":generateJDWP" />
+        </list>
+      </option>
+    </ExternalSystemSettings>
+    <method v="2" />
   </configuration>
 </component>

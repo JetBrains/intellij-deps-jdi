@@ -72,7 +72,13 @@ class Main {
                         doc = new PrintWriter(new FileWriter(fn));
                         break;
                     case "-jdi":
-                        jdi = new PrintWriter(new FileWriter(fn));
+                        // The generated Java source is checked in with LF on every platform.
+                        jdi = new PrintWriter(new FileWriter(fn)) {
+                            @Override
+                            public void println() {
+                                write('\n');
+                            }
+                        };
                         break;
                     case "-include":
                         include = new PrintWriter(new FileWriter(fn));
@@ -105,6 +111,9 @@ class Main {
         if (jdi != null) {
             root.genJava(jdi, 0);
             jdi.close();
+            if (jdi.checkError()) {
+                throw new IOException("Failed to write the generated JDI source");
+            }
         }
         if (include != null) {
             root.genCInclude(include);
