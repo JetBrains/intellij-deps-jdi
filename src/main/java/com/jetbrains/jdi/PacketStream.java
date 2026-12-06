@@ -44,6 +44,7 @@ import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
@@ -73,7 +74,7 @@ class PacketStream {
         return pkt.id;
     }
 
-    void send() {
+    PacketStream send() {
         if (!isCommitted) {
             if (traces != null) {
                 vm.printTrace(traces);
@@ -82,6 +83,7 @@ class PacketStream {
             vm.sendToTarget(pkt);
             isCommitted = true;
         }
+        return this;
     }
 
     void waitForReply() throws JDWPException {
@@ -116,6 +118,20 @@ class PacketStream {
             }
             throw e;
         }
+    }
+
+    // A non-null onReply runs on the reply processing thread after decoding. It must not block.
+    <T> CompletableFuture<T> sendAndReadReply(Function<PacketStream, T> reader, Consumer<? super T> onReply) {
+        // Register the handler before the reply can arrive on the reader thread.
+        CompletableFuture<T> reply = readReply(p -> {
+            T result = reader.apply(this);
+            if (onReply != null) {
+                onReply.accept(result);
+            }
+            return result;
+        });
+        send();
+        return reply;
     }
 
     <T> CompletableFuture<T> readReply(Function<Packet, T> reader) {

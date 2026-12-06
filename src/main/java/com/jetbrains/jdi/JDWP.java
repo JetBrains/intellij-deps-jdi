@@ -28,16 +28,23 @@ public class JDWP {
             }
 
             static CompletableFuture<Version> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new Version(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<Version> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super Version> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new Version(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.Version"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -120,11 +127,21 @@ public class JDWP {
 
             static CompletableFuture<ClassesBySignature> processAsync(VirtualMachineImpl vm, 
                                 String signature) {
-                PacketStream ps = enqueueCommand(vm, signature);
-                return ps.readReply(p -> new ClassesBySignature(vm, ps));
+                return processAsync(vm, signature, null);
+            }
+
+            static CompletableFuture<ClassesBySignature> processAsync(VirtualMachineImpl vm,
+                                String signature,
+                                java.util.function.Consumer<? super ClassesBySignature> onReply) {
+                return prepareCommand(vm, signature).sendAndReadReply(ps -> new ClassesBySignature(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                String signature) {
+                return prepareCommand(vm, signature).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 String signature) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -134,7 +151,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 signature(String): " + signature);
                 }
                 ps.writeString(signature);
-                ps.send();
                 return ps;
             }
 
@@ -218,16 +234,23 @@ public class JDWP {
             }
 
             static CompletableFuture<AllClasses> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new AllClasses(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<AllClasses> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super AllClasses> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new AllClasses(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.AllClasses"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -329,16 +352,23 @@ public class JDWP {
             }
 
             static CompletableFuture<AllThreads> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new AllThreads(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<AllThreads> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super AllThreads> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new AllThreads(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.AllThreads"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -387,16 +417,23 @@ public class JDWP {
             }
 
             static CompletableFuture<TopLevelThreadGroups> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new TopLevelThreadGroups(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<TopLevelThreadGroups> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super TopLevelThreadGroups> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new TopLevelThreadGroups(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.TopLevelThreadGroups"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -465,16 +502,23 @@ public class JDWP {
             }
 
             static CompletableFuture<Dispose> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new Dispose(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<Dispose> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super Dispose> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new Dispose(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.Dispose"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -507,16 +551,23 @@ public class JDWP {
             }
 
             static CompletableFuture<IDSizes> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new IDSizes(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<IDSizes> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super IDSizes> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new IDSizes(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.IDSizes"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -600,16 +651,23 @@ public class JDWP {
             }
 
             static CompletableFuture<Suspend> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new Suspend(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<Suspend> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super Suspend> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new Suspend(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.Suspend"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -644,16 +702,23 @@ public class JDWP {
             }
 
             static CompletableFuture<Resume> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new Resume(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<Resume> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super Resume> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new Resume(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.Resume"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -692,11 +757,21 @@ public class JDWP {
 
             static CompletableFuture<Exit> processAsync(VirtualMachineImpl vm, 
                                 int exitCode) {
-                PacketStream ps = enqueueCommand(vm, exitCode);
-                return ps.readReply(p -> new Exit(vm, ps));
+                return processAsync(vm, exitCode, null);
+            }
+
+            static CompletableFuture<Exit> processAsync(VirtualMachineImpl vm,
+                                int exitCode,
+                                java.util.function.Consumer<? super Exit> onReply) {
+                return prepareCommand(vm, exitCode).sendAndReadReply(ps -> new Exit(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                int exitCode) {
+                return prepareCommand(vm, exitCode).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 int exitCode) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -706,7 +781,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 exitCode(int): " + exitCode);
                 }
                 ps.writeInt(exitCode);
-                ps.send();
                 return ps;
             }
 
@@ -740,11 +814,21 @@ public class JDWP {
 
             static CompletableFuture<CreateString> processAsync(VirtualMachineImpl vm, 
                                 String utf) {
-                PacketStream ps = enqueueCommand(vm, utf);
-                return ps.readReply(p -> new CreateString(vm, ps));
+                return processAsync(vm, utf, null);
+            }
+
+            static CompletableFuture<CreateString> processAsync(VirtualMachineImpl vm,
+                                String utf,
+                                java.util.function.Consumer<? super CreateString> onReply) {
+                return prepareCommand(vm, utf).sendAndReadReply(ps -> new CreateString(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                String utf) {
+                return prepareCommand(vm, utf).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 String utf) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -754,7 +838,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 utf(String): " + utf);
                 }
                 ps.writeString(utf);
-                ps.send();
                 return ps;
             }
 
@@ -798,16 +881,23 @@ public class JDWP {
             }
 
             static CompletableFuture<Capabilities> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new Capabilities(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<Capabilities> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super Capabilities> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new Capabilities(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.Capabilities"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -908,16 +998,23 @@ public class JDWP {
             }
 
             static CompletableFuture<ClassPaths> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new ClassPaths(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<ClassPaths> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super ClassPaths> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new ClassPaths(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.ClassPaths"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1051,11 +1148,21 @@ public class JDWP {
 
             static CompletableFuture<DisposeObjects> processAsync(VirtualMachineImpl vm, 
                                 Request[] requests) {
-                PacketStream ps = enqueueCommand(vm, requests);
-                return ps.readReply(p -> new DisposeObjects(vm, ps));
+                return processAsync(vm, requests, null);
+            }
+
+            static CompletableFuture<DisposeObjects> processAsync(VirtualMachineImpl vm,
+                                Request[] requests,
+                                java.util.function.Consumer<? super DisposeObjects> onReply) {
+                return prepareCommand(vm, requests).sendAndReadReply(ps -> new DisposeObjects(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                Request[] requests) {
+                return prepareCommand(vm, requests).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 Request[] requests) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -1071,7 +1178,6 @@ public class JDWP {
                     }
                     requests[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1112,16 +1218,23 @@ public class JDWP {
             }
 
             static CompletableFuture<HoldEvents> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new HoldEvents(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<HoldEvents> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super HoldEvents> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new HoldEvents(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.HoldEvents"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1155,16 +1268,23 @@ public class JDWP {
             }
 
             static CompletableFuture<ReleaseEvents> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new ReleaseEvents(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<ReleaseEvents> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super ReleaseEvents> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new ReleaseEvents(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.ReleaseEvents"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1200,16 +1320,23 @@ public class JDWP {
             }
 
             static CompletableFuture<CapabilitiesNew> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new CapabilitiesNew(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<CapabilitiesNew> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super CapabilitiesNew> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new CapabilitiesNew(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.CapabilitiesNew"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1598,11 +1725,21 @@ public class JDWP {
 
             static CompletableFuture<RedefineClasses> processAsync(VirtualMachineImpl vm, 
                                 ClassDef[] classes) {
-                PacketStream ps = enqueueCommand(vm, classes);
-                return ps.readReply(p -> new RedefineClasses(vm, ps));
+                return processAsync(vm, classes, null);
+            }
+
+            static CompletableFuture<RedefineClasses> processAsync(VirtualMachineImpl vm,
+                                ClassDef[] classes,
+                                java.util.function.Consumer<? super RedefineClasses> onReply) {
+                return prepareCommand(vm, classes).sendAndReadReply(ps -> new RedefineClasses(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ClassDef[] classes) {
+                return prepareCommand(vm, classes).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ClassDef[] classes) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -1618,7 +1755,6 @@ public class JDWP {
                     }
                     classes[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1652,11 +1788,21 @@ public class JDWP {
 
             static CompletableFuture<SetDefaultStratum> processAsync(VirtualMachineImpl vm, 
                                 String stratumID) {
-                PacketStream ps = enqueueCommand(vm, stratumID);
-                return ps.readReply(p -> new SetDefaultStratum(vm, ps));
+                return processAsync(vm, stratumID, null);
+            }
+
+            static CompletableFuture<SetDefaultStratum> processAsync(VirtualMachineImpl vm,
+                                String stratumID,
+                                java.util.function.Consumer<? super SetDefaultStratum> onReply) {
+                return prepareCommand(vm, stratumID).sendAndReadReply(ps -> new SetDefaultStratum(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                String stratumID) {
+                return prepareCommand(vm, stratumID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 String stratumID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -1666,7 +1812,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 stratumID(String): " + stratumID);
                 }
                 ps.writeString(stratumID);
-                ps.send();
                 return ps;
             }
 
@@ -1704,16 +1849,23 @@ public class JDWP {
             }
 
             static CompletableFuture<AllClassesWithGeneric> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new AllClassesWithGeneric(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<AllClassesWithGeneric> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super AllClassesWithGeneric> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new AllClassesWithGeneric(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.AllClassesWithGeneric"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1821,11 +1973,21 @@ public class JDWP {
 
             static CompletableFuture<InstanceCounts> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl[] refTypesCount) {
-                PacketStream ps = enqueueCommand(vm, refTypesCount);
-                return ps.readReply(p -> new InstanceCounts(vm, ps));
+                return processAsync(vm, refTypesCount, null);
+            }
+
+            static CompletableFuture<InstanceCounts> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl[] refTypesCount,
+                                java.util.function.Consumer<? super InstanceCounts> onReply) {
+                return prepareCommand(vm, refTypesCount).sendAndReadReply(ps -> new InstanceCounts(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl[] refTypesCount) {
+                return prepareCommand(vm, refTypesCount).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl[] refTypesCount) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -1841,7 +2003,6 @@ public class JDWP {
                     }
                     ps.writeClassRef(refTypesCount[i].ref());
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1889,16 +2050,23 @@ public class JDWP {
             }
 
             static CompletableFuture<AllModules> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new AllModules(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<AllModules> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super AllModules> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new AllModules(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.VirtualMachine.AllModules"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -1954,11 +2122,21 @@ public class JDWP {
 
             static CompletableFuture<Signature> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Signature(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Signature> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Signature> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Signature(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -1968,7 +2146,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2012,11 +2189,21 @@ public class JDWP {
 
             static CompletableFuture<ClassLoader> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new ClassLoader(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<ClassLoader> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super ClassLoader> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new ClassLoader(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2026,7 +2213,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2072,11 +2258,21 @@ public class JDWP {
 
             static CompletableFuture<Modifiers> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Modifiers(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Modifiers> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Modifiers> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Modifiers(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2086,7 +2282,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2133,11 +2328,21 @@ public class JDWP {
 
             static CompletableFuture<Fields> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Fields(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Fields> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Fields> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Fields(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2147,7 +2352,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2250,11 +2454,21 @@ public class JDWP {
 
             static CompletableFuture<Methods> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Methods(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Methods> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Methods> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Methods(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2264,7 +2478,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2392,12 +2605,24 @@ public class JDWP {
             static CompletableFuture<GetValues> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 Field[] fields) {
-                PacketStream ps = enqueueCommand(vm, refType, fields);
-                return ps.readReply(p -> new GetValues(vm, ps));
+                return processAsync(vm, refType, fields, null);
+            }
+
+            static CompletableFuture<GetValues> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                Field[] fields,
+                                java.util.function.Consumer<? super GetValues> onReply) {
+                return prepareCommand(vm, refType, fields).sendAndReadReply(ps -> new GetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                Field[] fields) {
+                return prepareCommand(vm, refType, fields).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 Field[] fields) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2417,7 +2642,6 @@ public class JDWP {
                     }
                     fields[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -2468,11 +2692,21 @@ public class JDWP {
 
             static CompletableFuture<SourceFile> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new SourceFile(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<SourceFile> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super SourceFile> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new SourceFile(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2482,7 +2716,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2526,11 +2759,21 @@ public class JDWP {
 
             static CompletableFuture<NestedTypes> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new NestedTypes(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<NestedTypes> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super NestedTypes> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new NestedTypes(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2540,7 +2783,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2623,11 +2865,21 @@ public class JDWP {
 
             static CompletableFuture<Status> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Status(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Status> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Status> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Status(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2637,7 +2889,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2682,11 +2933,21 @@ public class JDWP {
 
             static CompletableFuture<Interfaces> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Interfaces(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Interfaces> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Interfaces> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Interfaces(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2696,7 +2957,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2745,11 +3005,21 @@ public class JDWP {
 
             static CompletableFuture<ClassObject> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new ClassObject(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<ClassObject> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super ClassObject> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new ClassObject(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2759,7 +3029,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2803,11 +3072,21 @@ public class JDWP {
 
             static CompletableFuture<SourceDebugExtension> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new SourceDebugExtension(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<SourceDebugExtension> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super SourceDebugExtension> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new SourceDebugExtension(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2817,7 +3096,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2864,11 +3142,21 @@ public class JDWP {
 
             static CompletableFuture<SignatureWithGeneric> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new SignatureWithGeneric(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<SignatureWithGeneric> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super SignatureWithGeneric> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new SignatureWithGeneric(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2878,7 +3166,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -2939,11 +3226,21 @@ public class JDWP {
 
             static CompletableFuture<FieldsWithGeneric> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new FieldsWithGeneric(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<FieldsWithGeneric> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super FieldsWithGeneric> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new FieldsWithGeneric(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -2953,7 +3250,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -3071,11 +3367,21 @@ public class JDWP {
 
             static CompletableFuture<MethodsWithGeneric> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new MethodsWithGeneric(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<MethodsWithGeneric> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super MethodsWithGeneric> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new MethodsWithGeneric(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3085,7 +3391,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -3199,12 +3504,24 @@ public class JDWP {
             static CompletableFuture<Instances> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 int maxInstances) {
-                PacketStream ps = enqueueCommand(vm, refType, maxInstances);
-                return ps.readReply(p -> new Instances(vm, ps));
+                return processAsync(vm, refType, maxInstances, null);
+            }
+
+            static CompletableFuture<Instances> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                int maxInstances,
+                                java.util.function.Consumer<? super Instances> onReply) {
+                return prepareCommand(vm, refType, maxInstances).sendAndReadReply(ps -> new Instances(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                int maxInstances) {
+                return prepareCommand(vm, refType, maxInstances).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 int maxInstances) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3218,7 +3535,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 maxInstances(int): " + maxInstances);
                 }
                 ps.writeInt(maxInstances);
-                ps.send();
                 return ps;
             }
 
@@ -3269,11 +3585,21 @@ public class JDWP {
 
             static CompletableFuture<ClassFileVersion> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new ClassFileVersion(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<ClassFileVersion> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super ClassFileVersion> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new ClassFileVersion(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3283,7 +3609,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -3339,11 +3664,21 @@ public class JDWP {
 
             static CompletableFuture<ConstantPool> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new ConstantPool(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<ConstantPool> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super ConstantPool> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new ConstantPool(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3353,7 +3688,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -3412,11 +3746,21 @@ public class JDWP {
 
             static CompletableFuture<Module> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType) {
-                PacketStream ps = enqueueCommand(vm, refType);
-                return ps.readReply(p -> new Module(vm, ps));
+                return processAsync(vm, refType, null);
+            }
+
+            static CompletableFuture<Module> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                java.util.function.Consumer<? super Module> onReply) {
+                return prepareCommand(vm, refType).sendAndReadReply(ps -> new Module(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ReferenceTypeImpl refType) {
+                return prepareCommand(vm, refType).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ReferenceTypeImpl refType) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3426,7 +3770,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 refType(ReferenceTypeImpl): " + (refType==null?"NULL":"ref="+refType.ref()));
                 }
                 ps.writeClassRef(refType.ref());
-                ps.send();
                 return ps;
             }
 
@@ -3473,11 +3816,21 @@ public class JDWP {
 
             static CompletableFuture<Superclass> processAsync(VirtualMachineImpl vm, 
                                 ClassTypeImpl clazz) {
-                PacketStream ps = enqueueCommand(vm, clazz);
-                return ps.readReply(p -> new Superclass(vm, ps));
+                return processAsync(vm, clazz, null);
+            }
+
+            static CompletableFuture<Superclass> processAsync(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
+                                java.util.function.Consumer<? super Superclass> onReply) {
+                return prepareCommand(vm, clazz).sendAndReadReply(ps -> new Superclass(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ClassTypeImpl clazz) {
+                return prepareCommand(vm, clazz).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ClassTypeImpl clazz) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3487,7 +3840,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 clazz(ClassTypeImpl): " + (clazz==null?"NULL":"ref="+clazz.ref()));
                 }
                 ps.writeClassRef(clazz.ref());
-                ps.send();
                 return ps;
             }
 
@@ -3572,12 +3924,24 @@ public class JDWP {
             static CompletableFuture<SetValues> processAsync(VirtualMachineImpl vm, 
                                 ClassTypeImpl clazz, 
                                 FieldValue[] values) {
-                PacketStream ps = enqueueCommand(vm, clazz, values);
-                return ps.readReply(p -> new SetValues(vm, ps));
+                return processAsync(vm, clazz, values, null);
+            }
+
+            static CompletableFuture<SetValues> processAsync(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
+                                FieldValue[] values,
+                                java.util.function.Consumer<? super SetValues> onReply) {
+                return prepareCommand(vm, clazz, values).sendAndReadReply(ps -> new SetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ClassTypeImpl clazz, 
+                                FieldValue[] values) {
+                return prepareCommand(vm, clazz, values).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
                                 FieldValue[] values) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3597,7 +3961,6 @@ public class JDWP {
                     }
                     values[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -3691,8 +4054,17 @@ public class JDWP {
                                 long methodID, 
                                 ValueImpl[] arguments, 
                                 int options) {
-                PacketStream ps = enqueueCommand(vm, clazz, thread, methodID, arguments, options);
-                return ps.readReply(p -> new InvokeMethod(vm, ps));
+                return processAsync(vm, clazz, thread, methodID, arguments, options, null);
+            }
+
+            static CompletableFuture<InvokeMethod> processAsync(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
+                                ThreadReferenceImpl thread,
+                                long methodID,
+                                ValueImpl[] arguments,
+                                int options,
+                                java.util.function.Consumer<? super InvokeMethod> onReply) {
+                return prepareCommand(vm, clazz, thread, methodID, arguments, options).sendAndReadReply(ps -> new InvokeMethod(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
@@ -3700,6 +4072,15 @@ public class JDWP {
                                 ThreadReferenceImpl thread, 
                                 long methodID, 
                                 ValueImpl[] arguments, 
+                                int options) {
+                return prepareCommand(vm, clazz, thread, methodID, arguments, options).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
+                                ThreadReferenceImpl thread,
+                                long methodID,
+                                ValueImpl[] arguments,
                                 int options) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3731,7 +4112,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 options(int): " + options);
                 }
                 ps.writeInt(options);
-                ps.send();
                 return ps;
             }
 
@@ -3841,8 +4221,17 @@ public class JDWP {
                                 long methodID, 
                                 ValueImpl[] arguments, 
                                 int options) {
-                PacketStream ps = enqueueCommand(vm, clazz, thread, methodID, arguments, options);
-                return ps.readReply(p -> new NewInstance(vm, ps));
+                return processAsync(vm, clazz, thread, methodID, arguments, options, null);
+            }
+
+            static CompletableFuture<NewInstance> processAsync(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
+                                ThreadReferenceImpl thread,
+                                long methodID,
+                                ValueImpl[] arguments,
+                                int options,
+                                java.util.function.Consumer<? super NewInstance> onReply) {
+                return prepareCommand(vm, clazz, thread, methodID, arguments, options).sendAndReadReply(ps -> new NewInstance(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
@@ -3850,6 +4239,15 @@ public class JDWP {
                                 ThreadReferenceImpl thread, 
                                 long methodID, 
                                 ValueImpl[] arguments, 
+                                int options) {
+                return prepareCommand(vm, clazz, thread, methodID, arguments, options).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ClassTypeImpl clazz,
+                                ThreadReferenceImpl thread,
+                                long methodID,
+                                ValueImpl[] arguments,
                                 int options) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3881,7 +4279,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 options(int): " + options);
                 }
                 ps.writeInt(options);
-                ps.send();
                 return ps;
             }
 
@@ -3940,12 +4337,24 @@ public class JDWP {
             static CompletableFuture<NewInstance> processAsync(VirtualMachineImpl vm, 
                                 ArrayTypeImpl arrType, 
                                 int length) {
-                PacketStream ps = enqueueCommand(vm, arrType, length);
-                return ps.readReply(p -> new NewInstance(vm, ps));
+                return processAsync(vm, arrType, length, null);
+            }
+
+            static CompletableFuture<NewInstance> processAsync(VirtualMachineImpl vm,
+                                ArrayTypeImpl arrType,
+                                int length,
+                                java.util.function.Consumer<? super NewInstance> onReply) {
+                return prepareCommand(vm, arrType, length).sendAndReadReply(ps -> new NewInstance(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ArrayTypeImpl arrType, 
+                                int length) {
+                return prepareCommand(vm, arrType, length).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ArrayTypeImpl arrType,
                                 int length) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -3959,7 +4368,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 length(int): " + length);
                 }
                 ps.writeInt(length);
-                ps.send();
                 return ps;
             }
 
@@ -4066,8 +4474,17 @@ public class JDWP {
                                 long methodID, 
                                 ValueImpl[] arguments, 
                                 int options) {
-                PacketStream ps = enqueueCommand(vm, clazz, thread, methodID, arguments, options);
-                return ps.readReply(p -> new InvokeMethod(vm, ps));
+                return processAsync(vm, clazz, thread, methodID, arguments, options, null);
+            }
+
+            static CompletableFuture<InvokeMethod> processAsync(VirtualMachineImpl vm,
+                                InterfaceTypeImpl clazz,
+                                ThreadReferenceImpl thread,
+                                long methodID,
+                                ValueImpl[] arguments,
+                                int options,
+                                java.util.function.Consumer<? super InvokeMethod> onReply) {
+                return prepareCommand(vm, clazz, thread, methodID, arguments, options).sendAndReadReply(ps -> new InvokeMethod(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
@@ -4075,6 +4492,15 @@ public class JDWP {
                                 ThreadReferenceImpl thread, 
                                 long methodID, 
                                 ValueImpl[] arguments, 
+                                int options) {
+                return prepareCommand(vm, clazz, thread, methodID, arguments, options).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                InterfaceTypeImpl clazz,
+                                ThreadReferenceImpl thread,
+                                long methodID,
+                                ValueImpl[] arguments,
                                 int options) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4106,7 +4532,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 options(int): " + options);
                 }
                 ps.writeInt(options);
-                ps.send();
                 return ps;
             }
 
@@ -4169,12 +4594,24 @@ public class JDWP {
             static CompletableFuture<LineTable> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 long methodID) {
-                PacketStream ps = enqueueCommand(vm, refType, methodID);
-                return ps.readReply(p -> new LineTable(vm, ps));
+                return processAsync(vm, refType, methodID, null);
+            }
+
+            static CompletableFuture<LineTable> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                long methodID,
+                                java.util.function.Consumer<? super LineTable> onReply) {
+                return prepareCommand(vm, refType, methodID).sendAndReadReply(ps -> new LineTable(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                long methodID) {
+                return prepareCommand(vm, refType, methodID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 long methodID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4188,7 +4625,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 methodID(long): " + methodID);
                 }
                 ps.writeMethodRef(methodID);
-                ps.send();
                 return ps;
             }
 
@@ -4285,12 +4721,24 @@ public class JDWP {
             static CompletableFuture<VariableTable> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 long methodID) {
-                PacketStream ps = enqueueCommand(vm, refType, methodID);
-                return ps.readReply(p -> new VariableTable(vm, ps));
+                return processAsync(vm, refType, methodID, null);
+            }
+
+            static CompletableFuture<VariableTable> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                long methodID,
+                                java.util.function.Consumer<? super VariableTable> onReply) {
+                return prepareCommand(vm, refType, methodID).sendAndReadReply(ps -> new VariableTable(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                long methodID) {
+                return prepareCommand(vm, refType, methodID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 long methodID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4304,7 +4752,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 methodID(long): " + methodID);
                 }
                 ps.writeMethodRef(methodID);
-                ps.send();
                 return ps;
             }
 
@@ -4427,12 +4874,24 @@ public class JDWP {
             static CompletableFuture<Bytecodes> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 long methodID) {
-                PacketStream ps = enqueueCommand(vm, refType, methodID);
-                return ps.readReply(p -> new Bytecodes(vm, ps));
+                return processAsync(vm, refType, methodID, null);
+            }
+
+            static CompletableFuture<Bytecodes> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                long methodID,
+                                java.util.function.Consumer<? super Bytecodes> onReply) {
+                return prepareCommand(vm, refType, methodID).sendAndReadReply(ps -> new Bytecodes(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                long methodID) {
+                return prepareCommand(vm, refType, methodID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 long methodID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4446,7 +4905,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 methodID(long): " + methodID);
                 }
                 ps.writeMethodRef(methodID);
-                ps.send();
                 return ps;
             }
 
@@ -4499,12 +4957,24 @@ public class JDWP {
             static CompletableFuture<IsObsolete> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 long methodID) {
-                PacketStream ps = enqueueCommand(vm, refType, methodID);
-                return ps.readReply(p -> new IsObsolete(vm, ps));
+                return processAsync(vm, refType, methodID, null);
+            }
+
+            static CompletableFuture<IsObsolete> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                long methodID,
+                                java.util.function.Consumer<? super IsObsolete> onReply) {
+                return prepareCommand(vm, refType, methodID).sendAndReadReply(ps -> new IsObsolete(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                long methodID) {
+                return prepareCommand(vm, refType, methodID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 long methodID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4518,7 +4988,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 methodID(long): " + methodID);
                 }
                 ps.writeMethodRef(methodID);
-                ps.send();
                 return ps;
             }
 
@@ -4572,12 +5041,24 @@ public class JDWP {
             static CompletableFuture<VariableTableWithGeneric> processAsync(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
                                 long methodID) {
-                PacketStream ps = enqueueCommand(vm, refType, methodID);
-                return ps.readReply(p -> new VariableTableWithGeneric(vm, ps));
+                return processAsync(vm, refType, methodID, null);
+            }
+
+            static CompletableFuture<VariableTableWithGeneric> processAsync(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
+                                long methodID,
+                                java.util.function.Consumer<? super VariableTableWithGeneric> onReply) {
+                return prepareCommand(vm, refType, methodID).sendAndReadReply(ps -> new VariableTableWithGeneric(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ReferenceTypeImpl refType, 
+                                long methodID) {
+                return prepareCommand(vm, refType, methodID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ReferenceTypeImpl refType,
                                 long methodID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4591,7 +5072,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 methodID(long): " + methodID);
                 }
                 ps.writeMethodRef(methodID);
-                ps.send();
                 return ps;
             }
 
@@ -4730,11 +5210,21 @@ public class JDWP {
 
             static CompletableFuture<ReferenceType> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object) {
-                PacketStream ps = enqueueCommand(vm, object);
-                return ps.readReply(p -> new ReferenceType(vm, ps));
+                return processAsync(vm, object, null);
+            }
+
+            static CompletableFuture<ReferenceType> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                java.util.function.Consumer<? super ReferenceType> onReply) {
+                return prepareCommand(vm, object).sendAndReadReply(ps -> new ReferenceType(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ObjectReferenceImpl object) {
+                return prepareCommand(vm, object).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ObjectReferenceImpl object) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4744,7 +5234,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 object(ObjectReferenceImpl): " + (object==null?"NULL":"ref="+object.ref()));
                 }
                 ps.writeObjectRef(object.ref());
-                ps.send();
                 return ps;
             }
 
@@ -4826,12 +5315,24 @@ public class JDWP {
             static CompletableFuture<GetValues> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object, 
                                 Field[] fields) {
-                PacketStream ps = enqueueCommand(vm, object, fields);
-                return ps.readReply(p -> new GetValues(vm, ps));
+                return processAsync(vm, object, fields, null);
+            }
+
+            static CompletableFuture<GetValues> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                Field[] fields,
+                                java.util.function.Consumer<? super GetValues> onReply) {
+                return prepareCommand(vm, object, fields).sendAndReadReply(ps -> new GetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object, 
+                                Field[] fields) {
+                return prepareCommand(vm, object, fields).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
                                 Field[] fields) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4851,7 +5352,6 @@ public class JDWP {
                     }
                     fields[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -4946,12 +5446,24 @@ public class JDWP {
             static CompletableFuture<SetValues> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object, 
                                 FieldValue[] values) {
-                PacketStream ps = enqueueCommand(vm, object, values);
-                return ps.readReply(p -> new SetValues(vm, ps));
+                return processAsync(vm, object, values, null);
+            }
+
+            static CompletableFuture<SetValues> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                FieldValue[] values,
+                                java.util.function.Consumer<? super SetValues> onReply) {
+                return prepareCommand(vm, object, values).sendAndReadReply(ps -> new SetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object, 
+                                FieldValue[] values) {
+                return prepareCommand(vm, object, values).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
                                 FieldValue[] values) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -4971,7 +5483,6 @@ public class JDWP {
                     }
                     values[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -5007,11 +5518,21 @@ public class JDWP {
 
             static CompletableFuture<MonitorInfo> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object) {
-                PacketStream ps = enqueueCommand(vm, object);
-                return ps.readReply(p -> new MonitorInfo(vm, ps));
+                return processAsync(vm, object, null);
+            }
+
+            static CompletableFuture<MonitorInfo> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                java.util.function.Consumer<? super MonitorInfo> onReply) {
+                return prepareCommand(vm, object).sendAndReadReply(ps -> new MonitorInfo(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ObjectReferenceImpl object) {
+                return prepareCommand(vm, object).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ObjectReferenceImpl object) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5021,7 +5542,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 object(ObjectReferenceImpl): " + (object==null?"NULL":"ref="+object.ref()));
                 }
                 ps.writeObjectRef(object.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5155,8 +5675,18 @@ public class JDWP {
                                 long methodID, 
                                 ValueImpl[] arguments, 
                                 int options) {
-                PacketStream ps = enqueueCommand(vm, object, thread, clazz, methodID, arguments, options);
-                return ps.readReply(p -> new InvokeMethod(vm, ps));
+                return processAsync(vm, object, thread, clazz, methodID, arguments, options, null);
+            }
+
+            static CompletableFuture<InvokeMethod> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                ThreadReferenceImpl thread,
+                                ClassTypeImpl clazz,
+                                long methodID,
+                                ValueImpl[] arguments,
+                                int options,
+                                java.util.function.Consumer<? super InvokeMethod> onReply) {
+                return prepareCommand(vm, object, thread, clazz, methodID, arguments, options).sendAndReadReply(ps -> new InvokeMethod(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
@@ -5165,6 +5695,16 @@ public class JDWP {
                                 ClassTypeImpl clazz, 
                                 long methodID, 
                                 ValueImpl[] arguments, 
+                                int options) {
+                return prepareCommand(vm, object, thread, clazz, methodID, arguments, options).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                ThreadReferenceImpl thread,
+                                ClassTypeImpl clazz,
+                                long methodID,
+                                ValueImpl[] arguments,
                                 int options) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5200,7 +5740,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 options(int): " + options);
                 }
                 ps.writeInt(options);
-                ps.send();
                 return ps;
             }
 
@@ -5269,11 +5808,21 @@ public class JDWP {
 
             static CompletableFuture<DisableCollection> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object) {
-                PacketStream ps = enqueueCommand(vm, object);
-                return ps.readReply(p -> new DisableCollection(vm, ps));
+                return processAsync(vm, object, null);
+            }
+
+            static CompletableFuture<DisableCollection> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                java.util.function.Consumer<? super DisableCollection> onReply) {
+                return prepareCommand(vm, object).sendAndReadReply(ps -> new DisableCollection(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ObjectReferenceImpl object) {
+                return prepareCommand(vm, object).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ObjectReferenceImpl object) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5283,7 +5832,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 object(ObjectReferenceImpl): " + (object==null?"NULL":"ref="+object.ref()));
                 }
                 ps.writeObjectRef(object.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5321,11 +5869,21 @@ public class JDWP {
 
             static CompletableFuture<EnableCollection> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object) {
-                PacketStream ps = enqueueCommand(vm, object);
-                return ps.readReply(p -> new EnableCollection(vm, ps));
+                return processAsync(vm, object, null);
+            }
+
+            static CompletableFuture<EnableCollection> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                java.util.function.Consumer<? super EnableCollection> onReply) {
+                return prepareCommand(vm, object).sendAndReadReply(ps -> new EnableCollection(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ObjectReferenceImpl object) {
+                return prepareCommand(vm, object).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ObjectReferenceImpl object) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5335,7 +5893,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 object(ObjectReferenceImpl): " + (object==null?"NULL":"ref="+object.ref()));
                 }
                 ps.writeObjectRef(object.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5369,11 +5926,21 @@ public class JDWP {
 
             static CompletableFuture<IsCollected> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object) {
-                PacketStream ps = enqueueCommand(vm, object);
-                return ps.readReply(p -> new IsCollected(vm, ps));
+                return processAsync(vm, object, null);
+            }
+
+            static CompletableFuture<IsCollected> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                java.util.function.Consumer<? super IsCollected> onReply) {
+                return prepareCommand(vm, object).sendAndReadReply(ps -> new IsCollected(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ObjectReferenceImpl object) {
+                return prepareCommand(vm, object).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ObjectReferenceImpl object) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5383,7 +5950,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 object(ObjectReferenceImpl): " + (object==null?"NULL":"ref="+object.ref()));
                 }
                 ps.writeObjectRef(object.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5434,12 +6000,24 @@ public class JDWP {
             static CompletableFuture<ReferringObjects> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object, 
                                 int maxReferrers) {
-                PacketStream ps = enqueueCommand(vm, object, maxReferrers);
-                return ps.readReply(p -> new ReferringObjects(vm, ps));
+                return processAsync(vm, object, maxReferrers, null);
+            }
+
+            static CompletableFuture<ReferringObjects> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
+                                int maxReferrers,
+                                java.util.function.Consumer<? super ReferringObjects> onReply) {
+                return prepareCommand(vm, object, maxReferrers).sendAndReadReply(ps -> new ReferringObjects(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl object, 
+                                int maxReferrers) {
+                return prepareCommand(vm, object, maxReferrers).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ObjectReferenceImpl object,
                                 int maxReferrers) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5453,7 +6031,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 maxReferrers(int): " + maxReferrers);
                 }
                 ps.writeInt(maxReferrers);
-                ps.send();
                 return ps;
             }
 
@@ -5507,11 +6084,21 @@ public class JDWP {
 
             static CompletableFuture<Value> processAsync(VirtualMachineImpl vm, 
                                 ObjectReferenceImpl stringObject) {
-                PacketStream ps = enqueueCommand(vm, stringObject);
-                return ps.readReply(p -> new Value(vm, ps));
+                return processAsync(vm, stringObject, null);
+            }
+
+            static CompletableFuture<Value> processAsync(VirtualMachineImpl vm,
+                                ObjectReferenceImpl stringObject,
+                                java.util.function.Consumer<? super Value> onReply) {
+                return prepareCommand(vm, stringObject).sendAndReadReply(ps -> new Value(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ObjectReferenceImpl stringObject) {
+                return prepareCommand(vm, stringObject).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ObjectReferenceImpl stringObject) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5521,7 +6108,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 stringObject(ObjectReferenceImpl): " + (stringObject==null?"NULL":"ref="+stringObject.ref()));
                 }
                 ps.writeObjectRef(stringObject.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5568,11 +6154,21 @@ public class JDWP {
 
             static CompletableFuture<Name> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new Name(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<Name> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super Name> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new Name(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5582,7 +6178,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5645,11 +6240,21 @@ public class JDWP {
 
             static CompletableFuture<Suspend> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new Suspend(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<Suspend> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super Suspend> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new Suspend(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5659,7 +6264,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5697,11 +6301,21 @@ public class JDWP {
 
             static CompletableFuture<Resume> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new Resume(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<Resume> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super Resume> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new Resume(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5711,7 +6325,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5747,11 +6360,21 @@ public class JDWP {
 
             static CompletableFuture<Status> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new Status(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<Status> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super Status> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new Status(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5761,7 +6384,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5814,11 +6436,21 @@ public class JDWP {
 
             static CompletableFuture<ThreadGroup> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new ThreadGroup(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<ThreadGroup> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super ThreadGroup> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new ThreadGroup(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5828,7 +6460,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -5878,13 +6509,27 @@ public class JDWP {
                                 ThreadReferenceImpl thread, 
                                 int startFrame, 
                                 int length) {
-                PacketStream ps = enqueueCommand(vm, thread, startFrame, length);
-                return ps.readReply(p -> new Frames(vm, ps));
+                return processAsync(vm, thread, startFrame, length, null);
+            }
+
+            static CompletableFuture<Frames> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                int startFrame,
+                                int length,
+                                java.util.function.Consumer<? super Frames> onReply) {
+                return prepareCommand(vm, thread, startFrame, length).sendAndReadReply(ps -> new Frames(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 int startFrame, 
+                                int length) {
+                return prepareCommand(vm, thread, startFrame, length).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                int startFrame,
                                 int length) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5902,7 +6547,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 length(int): " + length);
                 }
                 ps.writeInt(length);
-                ps.send();
                 return ps;
             }
 
@@ -5978,11 +6622,21 @@ public class JDWP {
 
             static CompletableFuture<FrameCount> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new FrameCount(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<FrameCount> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super FrameCount> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new FrameCount(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -5992,7 +6646,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6038,11 +6691,21 @@ public class JDWP {
 
             static CompletableFuture<OwnedMonitors> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new OwnedMonitors(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<OwnedMonitors> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super OwnedMonitors> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new OwnedMonitors(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6052,7 +6715,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6108,11 +6770,21 @@ public class JDWP {
 
             static CompletableFuture<CurrentContendedMonitor> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new CurrentContendedMonitor(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<CurrentContendedMonitor> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super CurrentContendedMonitor> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new CurrentContendedMonitor(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6122,7 +6794,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6172,12 +6843,24 @@ public class JDWP {
             static CompletableFuture<Stop> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 ObjectReferenceImpl throwable) {
-                PacketStream ps = enqueueCommand(vm, thread, throwable);
-                return ps.readReply(p -> new Stop(vm, ps));
+                return processAsync(vm, thread, throwable, null);
+            }
+
+            static CompletableFuture<Stop> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                ObjectReferenceImpl throwable,
+                                java.util.function.Consumer<? super Stop> onReply) {
+                return prepareCommand(vm, thread, throwable).sendAndReadReply(ps -> new Stop(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
+                                ObjectReferenceImpl throwable) {
+                return prepareCommand(vm, thread, throwable).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
                                 ObjectReferenceImpl throwable) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6191,7 +6874,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 throwable(ObjectReferenceImpl): " + (throwable==null?"NULL":"ref="+throwable.ref()));
                 }
                 ps.writeObjectRef(throwable.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6224,11 +6906,21 @@ public class JDWP {
 
             static CompletableFuture<Interrupt> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new Interrupt(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<Interrupt> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super Interrupt> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new Interrupt(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6238,7 +6930,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6273,11 +6964,21 @@ public class JDWP {
 
             static CompletableFuture<SuspendCount> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new SuspendCount(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<SuspendCount> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super SuspendCount> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new SuspendCount(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6287,7 +6988,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6337,11 +7037,21 @@ public class JDWP {
 
             static CompletableFuture<OwnedMonitorsStackDepthInfo> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new OwnedMonitorsStackDepthInfo(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<OwnedMonitorsStackDepthInfo> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super OwnedMonitorsStackDepthInfo> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new OwnedMonitorsStackDepthInfo(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6351,7 +7061,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6478,12 +7187,24 @@ public class JDWP {
             static CompletableFuture<ForceEarlyReturn> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 ValueImpl value) {
-                PacketStream ps = enqueueCommand(vm, thread, value);
-                return ps.readReply(p -> new ForceEarlyReturn(vm, ps));
+                return processAsync(vm, thread, value, null);
+            }
+
+            static CompletableFuture<ForceEarlyReturn> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                ValueImpl value,
+                                java.util.function.Consumer<? super ForceEarlyReturn> onReply) {
+                return prepareCommand(vm, thread, value).sendAndReadReply(ps -> new ForceEarlyReturn(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
+                                ValueImpl value) {
+                return prepareCommand(vm, thread, value).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
                                 ValueImpl value) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6497,7 +7218,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 value(ValueImpl): " + value);
                 }
                 ps.writeValue(value);
-                ps.send();
                 return ps;
             }
 
@@ -6532,11 +7252,21 @@ public class JDWP {
 
             static CompletableFuture<IsVirtual> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread) {
-                PacketStream ps = enqueueCommand(vm, thread);
-                return ps.readReply(p -> new IsVirtual(vm, ps));
+                return processAsync(vm, thread, null);
+            }
+
+            static CompletableFuture<IsVirtual> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                java.util.function.Consumer<? super IsVirtual> onReply) {
+                return prepareCommand(vm, thread).sendAndReadReply(ps -> new IsVirtual(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadReferenceImpl thread) {
+                return prepareCommand(vm, thread).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadReferenceImpl thread) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6546,7 +7276,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 thread(ThreadReferenceImpl): " + (thread==null?"NULL":"ref="+thread.ref()));
                 }
                 ps.writeObjectRef(thread.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6596,11 +7325,21 @@ public class JDWP {
 
             static CompletableFuture<Name> processAsync(VirtualMachineImpl vm, 
                                 ThreadGroupReferenceImpl group) {
-                PacketStream ps = enqueueCommand(vm, group);
-                return ps.readReply(p -> new Name(vm, ps));
+                return processAsync(vm, group, null);
+            }
+
+            static CompletableFuture<Name> processAsync(VirtualMachineImpl vm,
+                                ThreadGroupReferenceImpl group,
+                                java.util.function.Consumer<? super Name> onReply) {
+                return prepareCommand(vm, group).sendAndReadReply(ps -> new Name(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadGroupReferenceImpl group) {
+                return prepareCommand(vm, group).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadGroupReferenceImpl group) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6610,7 +7349,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 group(ThreadGroupReferenceImpl): " + (group==null?"NULL":"ref="+group.ref()));
                 }
                 ps.writeObjectRef(group.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6652,11 +7390,21 @@ public class JDWP {
 
             static CompletableFuture<Parent> processAsync(VirtualMachineImpl vm, 
                                 ThreadGroupReferenceImpl group) {
-                PacketStream ps = enqueueCommand(vm, group);
-                return ps.readReply(p -> new Parent(vm, ps));
+                return processAsync(vm, group, null);
+            }
+
+            static CompletableFuture<Parent> processAsync(VirtualMachineImpl vm,
+                                ThreadGroupReferenceImpl group,
+                                java.util.function.Consumer<? super Parent> onReply) {
+                return prepareCommand(vm, group).sendAndReadReply(ps -> new Parent(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadGroupReferenceImpl group) {
+                return prepareCommand(vm, group).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadGroupReferenceImpl group) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6666,7 +7414,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 group(ThreadGroupReferenceImpl): " + (group==null?"NULL":"ref="+group.ref()));
                 }
                 ps.writeObjectRef(group.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6713,11 +7460,21 @@ public class JDWP {
 
             static CompletableFuture<Children> processAsync(VirtualMachineImpl vm, 
                                 ThreadGroupReferenceImpl group) {
-                PacketStream ps = enqueueCommand(vm, group);
-                return ps.readReply(p -> new Children(vm, ps));
+                return processAsync(vm, group, null);
+            }
+
+            static CompletableFuture<Children> processAsync(VirtualMachineImpl vm,
+                                ThreadGroupReferenceImpl group,
+                                java.util.function.Consumer<? super Children> onReply) {
+                return prepareCommand(vm, group).sendAndReadReply(ps -> new Children(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ThreadGroupReferenceImpl group) {
+                return prepareCommand(vm, group).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ThreadGroupReferenceImpl group) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6727,7 +7484,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 group(ThreadGroupReferenceImpl): " + (group==null?"NULL":"ref="+group.ref()));
                 }
                 ps.writeObjectRef(group.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6797,11 +7553,21 @@ public class JDWP {
 
             static CompletableFuture<Length> processAsync(VirtualMachineImpl vm, 
                                 ArrayReferenceImpl arrayObject) {
-                PacketStream ps = enqueueCommand(vm, arrayObject);
-                return ps.readReply(p -> new Length(vm, ps));
+                return processAsync(vm, arrayObject, null);
+            }
+
+            static CompletableFuture<Length> processAsync(VirtualMachineImpl vm,
+                                ArrayReferenceImpl arrayObject,
+                                java.util.function.Consumer<? super Length> onReply) {
+                return prepareCommand(vm, arrayObject).sendAndReadReply(ps -> new Length(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ArrayReferenceImpl arrayObject) {
+                return prepareCommand(vm, arrayObject).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ArrayReferenceImpl arrayObject) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6811,7 +7577,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 arrayObject(ArrayReferenceImpl): " + (arrayObject==null?"NULL":"ref="+arrayObject.ref()));
                 }
                 ps.writeObjectRef(arrayObject.ref());
-                ps.send();
                 return ps;
             }
 
@@ -6858,13 +7623,27 @@ public class JDWP {
                                 ArrayReferenceImpl arrayObject, 
                                 int firstIndex, 
                                 int length) {
-                PacketStream ps = enqueueCommand(vm, arrayObject, firstIndex, length);
-                return ps.readReply(p -> new GetValues(vm, ps));
+                return processAsync(vm, arrayObject, firstIndex, length, null);
+            }
+
+            static CompletableFuture<GetValues> processAsync(VirtualMachineImpl vm,
+                                ArrayReferenceImpl arrayObject,
+                                int firstIndex,
+                                int length,
+                                java.util.function.Consumer<? super GetValues> onReply) {
+                return prepareCommand(vm, arrayObject, firstIndex, length).sendAndReadReply(ps -> new GetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ArrayReferenceImpl arrayObject, 
                                 int firstIndex, 
+                                int length) {
+                return prepareCommand(vm, arrayObject, firstIndex, length).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ArrayReferenceImpl arrayObject,
+                                int firstIndex,
                                 int length) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6882,7 +7661,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 length(int): " + length);
                 }
                 ps.writeInt(length);
-                ps.send();
                 return ps;
             }
 
@@ -6935,13 +7713,27 @@ public class JDWP {
                                 ArrayReferenceImpl arrayObject, 
                                 int firstIndex, 
                                 ValueImpl[] values) {
-                PacketStream ps = enqueueCommand(vm, arrayObject, firstIndex, values);
-                return ps.readReply(p -> new SetValues(vm, ps));
+                return processAsync(vm, arrayObject, firstIndex, values, null);
+            }
+
+            static CompletableFuture<SetValues> processAsync(VirtualMachineImpl vm,
+                                ArrayReferenceImpl arrayObject,
+                                int firstIndex,
+                                ValueImpl[] values,
+                                java.util.function.Consumer<? super SetValues> onReply) {
+                return prepareCommand(vm, arrayObject, firstIndex, values).sendAndReadReply(ps -> new SetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ArrayReferenceImpl arrayObject, 
                                 int firstIndex, 
+                                ValueImpl[] values) {
+                return prepareCommand(vm, arrayObject, firstIndex, values).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ArrayReferenceImpl arrayObject,
+                                int firstIndex,
                                 ValueImpl[] values) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -6965,7 +7757,6 @@ public class JDWP {
                     }
                     ps.writeUntaggedValue(values[i]);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -7019,11 +7810,21 @@ public class JDWP {
 
             static CompletableFuture<VisibleClasses> processAsync(VirtualMachineImpl vm, 
                                 ClassLoaderReferenceImpl classLoaderObject) {
-                PacketStream ps = enqueueCommand(vm, classLoaderObject);
-                return ps.readReply(p -> new VisibleClasses(vm, ps));
+                return processAsync(vm, classLoaderObject, null);
+            }
+
+            static CompletableFuture<VisibleClasses> processAsync(VirtualMachineImpl vm,
+                                ClassLoaderReferenceImpl classLoaderObject,
+                                java.util.function.Consumer<? super VisibleClasses> onReply) {
+                return prepareCommand(vm, classLoaderObject).sendAndReadReply(ps -> new VisibleClasses(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ClassLoaderReferenceImpl classLoaderObject) {
+                return prepareCommand(vm, classLoaderObject).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ClassLoaderReferenceImpl classLoaderObject) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -7033,7 +7834,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 classLoaderObject(ClassLoaderReferenceImpl): " + (classLoaderObject==null?"NULL":"ref="+classLoaderObject.ref()));
                 }
                 ps.writeObjectRef(classLoaderObject.ref());
-                ps.send();
                 return ps;
             }
 
@@ -7632,13 +8432,27 @@ public class JDWP {
                                 byte eventKind, 
                                 byte suspendPolicy, 
                                 Modifier[] modifiers) {
-                PacketStream ps = enqueueCommand(vm, eventKind, suspendPolicy, modifiers);
-                return ps.readReply(p -> new Set(vm, ps));
+                return processAsync(vm, eventKind, suspendPolicy, modifiers, null);
+            }
+
+            static CompletableFuture<Set> processAsync(VirtualMachineImpl vm,
+                                byte eventKind,
+                                byte suspendPolicy,
+                                Modifier[] modifiers,
+                                java.util.function.Consumer<? super Set> onReply) {
+                return prepareCommand(vm, eventKind, suspendPolicy, modifiers).sendAndReadReply(ps -> new Set(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 byte eventKind, 
                                 byte suspendPolicy, 
+                                Modifier[] modifiers) {
+                return prepareCommand(vm, eventKind, suspendPolicy, modifiers).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                byte eventKind,
+                                byte suspendPolicy,
                                 Modifier[] modifiers) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -7662,7 +8476,6 @@ public class JDWP {
                     }
                     modifiers[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -7711,12 +8524,24 @@ public class JDWP {
             static CompletableFuture<Clear> processAsync(VirtualMachineImpl vm, 
                                 byte eventKind, 
                                 int requestID) {
-                PacketStream ps = enqueueCommand(vm, eventKind, requestID);
-                return ps.readReply(p -> new Clear(vm, ps));
+                return processAsync(vm, eventKind, requestID, null);
+            }
+
+            static CompletableFuture<Clear> processAsync(VirtualMachineImpl vm,
+                                byte eventKind,
+                                int requestID,
+                                java.util.function.Consumer<? super Clear> onReply) {
+                return prepareCommand(vm, eventKind, requestID).sendAndReadReply(ps -> new Clear(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 byte eventKind, 
+                                int requestID) {
+                return prepareCommand(vm, eventKind, requestID).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                byte eventKind,
                                 int requestID) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -7730,7 +8555,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 requestID(int): " + requestID);
                 }
                 ps.writeInt(requestID);
-                ps.send();
                 return ps;
             }
 
@@ -7761,16 +8585,23 @@ public class JDWP {
             }
 
             static CompletableFuture<ClearAllBreakpoints> processAsync(VirtualMachineImpl vm) {
-                PacketStream ps = enqueueCommand(vm);
-                return ps.readReply(p -> new ClearAllBreakpoints(vm, ps));
+                return processAsync(vm, null);
+            }
+
+            static CompletableFuture<ClearAllBreakpoints> processAsync(VirtualMachineImpl vm,
+                                java.util.function.Consumer<? super ClearAllBreakpoints> onReply) {
+                return prepareCommand(vm).sendAndReadReply(ps -> new ClearAllBreakpoints(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm) {
+                return prepareCommand(vm).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
                     ps.printTrace("Sending Command(id=" + ps.pkt.id + ") JDWP.EventRequest.ClearAllBreakpoints"+(ps.pkt.flags!=0?", FLAGS=" + ps.pkt.flags:""));
                 }
-                ps.send();
                 return ps;
             }
 
@@ -7856,13 +8687,27 @@ public class JDWP {
                                 ThreadReferenceImpl thread, 
                                 long frame, 
                                 SlotInfo[] slots) {
-                PacketStream ps = enqueueCommand(vm, thread, frame, slots);
-                return ps.readReply(p -> new GetValues(vm, ps));
+                return processAsync(vm, thread, frame, slots, null);
+            }
+
+            static CompletableFuture<GetValues> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                long frame,
+                                SlotInfo[] slots,
+                                java.util.function.Consumer<? super GetValues> onReply) {
+                return prepareCommand(vm, thread, frame, slots).sendAndReadReply(ps -> new GetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 long frame, 
+                                SlotInfo[] slots) {
+                return prepareCommand(vm, thread, frame, slots).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                long frame,
                                 SlotInfo[] slots) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -7886,7 +8731,6 @@ public class JDWP {
                     }
                     slots[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -7985,13 +8829,27 @@ public class JDWP {
                                 ThreadReferenceImpl thread, 
                                 long frame, 
                                 SlotInfo[] slotValues) {
-                PacketStream ps = enqueueCommand(vm, thread, frame, slotValues);
-                return ps.readReply(p -> new SetValues(vm, ps));
+                return processAsync(vm, thread, frame, slotValues, null);
+            }
+
+            static CompletableFuture<SetValues> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                long frame,
+                                SlotInfo[] slotValues,
+                                java.util.function.Consumer<? super SetValues> onReply) {
+                return prepareCommand(vm, thread, frame, slotValues).sendAndReadReply(ps -> new SetValues(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 long frame, 
+                                SlotInfo[] slotValues) {
+                return prepareCommand(vm, thread, frame, slotValues).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                long frame,
                                 SlotInfo[] slotValues) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -8015,7 +8873,6 @@ public class JDWP {
                     }
                     slotValues[i].write(ps);
                 }
-                ps.send();
                 return ps;
             }
 
@@ -8061,12 +8918,24 @@ public class JDWP {
             static CompletableFuture<ThisObject> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 long frame) {
-                PacketStream ps = enqueueCommand(vm, thread, frame);
-                return ps.readReply(p -> new ThisObject(vm, ps));
+                return processAsync(vm, thread, frame, null);
+            }
+
+            static CompletableFuture<ThisObject> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                long frame,
+                                java.util.function.Consumer<? super ThisObject> onReply) {
+                return prepareCommand(vm, thread, frame).sendAndReadReply(ps -> new ThisObject(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
+                                long frame) {
+                return prepareCommand(vm, thread, frame).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
                                 long frame) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -8080,7 +8949,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 frame(long): " + frame);
                 }
                 ps.writeFrameRef(frame);
-                ps.send();
                 return ps;
             }
 
@@ -8137,12 +9005,24 @@ public class JDWP {
             static CompletableFuture<PopFrames> processAsync(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
                                 long frame) {
-                PacketStream ps = enqueueCommand(vm, thread, frame);
-                return ps.readReply(p -> new PopFrames(vm, ps));
+                return processAsync(vm, thread, frame, null);
+            }
+
+            static CompletableFuture<PopFrames> processAsync(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
+                                long frame,
+                                java.util.function.Consumer<? super PopFrames> onReply) {
+                return prepareCommand(vm, thread, frame).sendAndReadReply(ps -> new PopFrames(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
                                 ThreadReferenceImpl thread, 
+                                long frame) {
+                return prepareCommand(vm, thread, frame).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
+                                ThreadReferenceImpl thread,
                                 long frame) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -8156,7 +9036,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 frame(long): " + frame);
                 }
                 ps.writeFrameRef(frame);
-                ps.send();
                 return ps;
             }
 
@@ -8194,11 +9073,21 @@ public class JDWP {
 
             static CompletableFuture<ReflectedType> processAsync(VirtualMachineImpl vm, 
                                 ClassObjectReferenceImpl classObject) {
-                PacketStream ps = enqueueCommand(vm, classObject);
-                return ps.readReply(p -> new ReflectedType(vm, ps));
+                return processAsync(vm, classObject, null);
+            }
+
+            static CompletableFuture<ReflectedType> processAsync(VirtualMachineImpl vm,
+                                ClassObjectReferenceImpl classObject,
+                                java.util.function.Consumer<? super ReflectedType> onReply) {
+                return prepareCommand(vm, classObject).sendAndReadReply(ps -> new ReflectedType(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ClassObjectReferenceImpl classObject) {
+                return prepareCommand(vm, classObject).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ClassObjectReferenceImpl classObject) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -8208,7 +9097,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 classObject(ClassObjectReferenceImpl): " + (classObject==null?"NULL":"ref="+classObject.ref()));
                 }
                 ps.writeObjectRef(classObject.ref());
-                ps.send();
                 return ps;
             }
 
@@ -8266,11 +9154,21 @@ public class JDWP {
 
             static CompletableFuture<Name> processAsync(VirtualMachineImpl vm, 
                                 ModuleReferenceImpl module) {
-                PacketStream ps = enqueueCommand(vm, module);
-                return ps.readReply(p -> new Name(vm, ps));
+                return processAsync(vm, module, null);
+            }
+
+            static CompletableFuture<Name> processAsync(VirtualMachineImpl vm,
+                                ModuleReferenceImpl module,
+                                java.util.function.Consumer<? super Name> onReply) {
+                return prepareCommand(vm, module).sendAndReadReply(ps -> new Name(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ModuleReferenceImpl module) {
+                return prepareCommand(vm, module).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ModuleReferenceImpl module) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -8280,7 +9178,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 module(ModuleReferenceImpl): " + (module==null?"NULL":"ref="+module.ref()));
                 }
                 ps.writeModuleRef(module.ref());
-                ps.send();
                 return ps;
             }
 
@@ -8323,11 +9220,21 @@ public class JDWP {
 
             static CompletableFuture<ClassLoader> processAsync(VirtualMachineImpl vm, 
                                 ModuleReferenceImpl module) {
-                PacketStream ps = enqueueCommand(vm, module);
-                return ps.readReply(p -> new ClassLoader(vm, ps));
+                return processAsync(vm, module, null);
+            }
+
+            static CompletableFuture<ClassLoader> processAsync(VirtualMachineImpl vm,
+                                ModuleReferenceImpl module,
+                                java.util.function.Consumer<? super ClassLoader> onReply) {
+                return prepareCommand(vm, module).sendAndReadReply(ps -> new ClassLoader(vm, ps), onReply);
             }
 
             static PacketStream enqueueCommand(VirtualMachineImpl vm, 
+                                ModuleReferenceImpl module) {
+                return prepareCommand(vm, module).send();
+            }
+
+            private static PacketStream prepareCommand(VirtualMachineImpl vm,
                                 ModuleReferenceImpl module) {
                 PacketStream ps = new PacketStream(vm, COMMAND_SET, COMMAND);
                 if ((vm.traceFlags & VirtualMachineImpl.TRACE_SENDS) != 0) {
@@ -8337,7 +9244,6 @@ public class JDWP {
                     ps.printTrace("Sending:                 module(ModuleReferenceImpl): " + (module==null?"NULL":"ref="+module.ref()));
                 }
                 ps.writeModuleRef(module.ref());
-                ps.send();
                 return ps;
             }
 

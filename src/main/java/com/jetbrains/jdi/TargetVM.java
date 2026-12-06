@@ -331,7 +331,10 @@ public class TargetVM {
             if (request != null) {
                 latencyRequest = null;
                 long start = System.currentTimeMillis();
-                packet.reply.thenRun(() -> request.complete(System.currentTimeMillis() - start));
+                packet.reply.thenRun(() -> {
+                    long elapsed = System.currentTimeMillis() - start;
+                    request.completeAsync(() -> elapsed);
+                });
             }
         }
 

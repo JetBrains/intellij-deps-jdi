@@ -56,28 +56,33 @@ class OutNode extends AbstractTypeListNode {
         cmdName = cmd.name;
     }
 
-    void genProcessAsyncMethod(PrintWriter writer, int depth) {
+    void genProcessAsyncMethod(PrintWriter writer, int depth, boolean withOnReply) {
         writer.println();
         indent(writer, depth);
         writer.print(
                 "static CompletableFuture<" + cmdName + "> processAsync(VirtualMachineImpl vm");
         for (Node node : components) {
             TypeNode tn = (TypeNode)node;
-            writer.println(", ");
+            writer.println(withOnReply ? "," : ", ");
             indent(writer, depth+5);
             writer.print(tn.javaParam());
         }
+        if (withOnReply) {
+            writer.println(",");
+            indent(writer, depth+5);
+            writer.print("java.util.function.Consumer<? super " + cmdName + "> onReply");
+        }
         writer.println(") {");
         indent(writer, depth+1);
-        writer.print("PacketStream ps = enqueueCommand(vm");
-        for (Node node : components) {
-            TypeNode tn = (TypeNode)node;
-            writer.print(", ");
-            writer.print(tn.name());
+        if (withOnReply) {
+            writer.print("return prepareCommand(");
+            genCommandArguments(writer);
+            writer.println(").sendAndReadReply(ps -> new " + cmdName + "(vm, ps), onReply);");
+        } else {
+            writer.print("return processAsync(");
+            genCommandArguments(writer);
+            writer.println(", null);");
         }
-        writer.println(");");
-        indent(writer, depth+1);
-        writer.println("return ps.readReply(p -> new " + cmdName + "(vm, ps));");
         indent(writer, depth);
         writer.println("}");
     }
@@ -97,12 +102,8 @@ class OutNode extends AbstractTypeListNode {
         indent(writer, depth+6);
         writer.println("throws JDWPException {");
         indent(writer, depth+1);
-        writer.print("PacketStream ps = enqueueCommand(vm");
-        for (Node node : components) {
-            TypeNode tn = (TypeNode)node;
-            writer.print(", ");
-            writer.print(tn.name());
-        }
+        writer.print("PacketStream ps = enqueueCommand(");
+        genCommandArguments(writer);
         writer.println(");");
         indent(writer, depth+1);
         writer.println("return waitForReply(vm, ps);");
@@ -113,11 +114,29 @@ class OutNode extends AbstractTypeListNode {
     void genEnqueueMethod(PrintWriter writer, int depth) {
         writer.println();
         indent(writer, depth);
-        writer.print(
-            "static PacketStream enqueueCommand(VirtualMachineImpl vm");
+        writer.print("static PacketStream enqueueCommand(VirtualMachineImpl vm");
         for (Node node : components) {
             TypeNode tn = (TypeNode)node;
             writer.println(", ");
+            indent(writer, depth+5);
+            writer.print(tn.javaParam());
+        }
+        writer.println(") {");
+        indent(writer, depth+1);
+        writer.print("return prepareCommand(");
+        genCommandArguments(writer);
+        writer.println(").send();");
+        indent(writer, depth);
+        writer.println("}");
+    }
+
+    void genPrepareMethod(PrintWriter writer, int depth) {
+        writer.println();
+        indent(writer, depth);
+        writer.print("private static PacketStream prepareCommand(VirtualMachineImpl vm");
+        for (Node node : components) {
+            TypeNode tn = (TypeNode)node;
+            writer.println(",");
             indent(writer, depth+5);
             writer.print(tn.javaParam());
         }
@@ -140,11 +159,17 @@ class OutNode extends AbstractTypeListNode {
         }
         genJavaWrites(writer, depth+1);
         indent(writer, depth+1);
-        writer.println("ps.send();");
-        indent(writer, depth+1);
         writer.println("return ps;");
         indent(writer, depth);
         writer.println("}");
+    }
+
+    private void genCommandArguments(PrintWriter writer) {
+        writer.print("vm");
+        for (Node node : components) {
+            TypeNode tn = (TypeNode)node;
+            writer.print(", " + tn.name());
+        }
     }
 
     void genWaitMethod(PrintWriter writer, int depth) {
@@ -167,8 +192,10 @@ class OutNode extends AbstractTypeListNode {
         genJavaPreDef(writer, depth);
         super.genJava(writer, depth);
         genProcessMethod(writer, depth);
-        genProcessAsyncMethod(writer, depth);
+        genProcessAsyncMethod(writer, depth, false);
+        genProcessAsyncMethod(writer, depth, true);
         genEnqueueMethod(writer, depth);
+        genPrepareMethod(writer, depth);
         genWaitMethod(writer, depth);
     }
 }
