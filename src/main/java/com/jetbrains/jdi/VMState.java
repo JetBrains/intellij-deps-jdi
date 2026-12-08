@@ -270,9 +270,8 @@ class VMState {
 
         return JDWP.VirtualMachine.AllThreads.processAsync(vm).thenApply(t -> {
             List<ThreadReference> res = Arrays.asList(t.threads);
-            Cache cache = getCache();
-            if (cache != null) {
-                cache.threads = res;
+            if (local != null) {
+                local.threads = res;
                 if ((vm.traceFlags & VirtualMachine.TRACE_OBJREFS) != 0) {
                     vm.printTrace("Caching all res (count = " +
                             res.size() + ") while VM suspended");

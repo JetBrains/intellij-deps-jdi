@@ -1192,7 +1192,6 @@ public class VirtualMachineImpl extends MirrorImpl
     }
 
     private List<ModuleReference> retrieveAllModules() {
-      synchronized (state) {
         ModuleReferenceImpl[] reqModules;
         try {
             reqModules = JDWP.VirtualMachine.AllModules.process(vm).modules;
@@ -1203,7 +1202,6 @@ public class VirtualMachineImpl extends MirrorImpl
                 .map(ObjectReferenceImpl::ref)
                 .map(this::getModule)
                 .collect(Collectors.toList());
-      }
     }
 
     private List<ReferenceType> retrieveClassesBySignature(String signature) {

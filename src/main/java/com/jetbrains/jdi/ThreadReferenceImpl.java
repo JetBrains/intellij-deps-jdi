@@ -108,7 +108,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         List<StackFrame> frames = null;
         int framesStart = -1;
         int framesLength = 0;
-        int frameCount = -1;
+        volatile int frameCount = -1;
         List<ObjectReference> ownedMonitors = null;
         List<MonitorInfo> ownedMonitorsInfo = null;
         ObjectReference contendedMonitor = null;
@@ -226,9 +226,8 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         if (name == null) {
             return JDWP.ThreadReference.Name.processAsync(vm, this)
                     .thenApply(res -> {
-                        Cache cache = (Cache) getCache();
-                        if (cache != null) {
-                            cache.name = res.threadName;
+                        if (local != null) {
+                            local.name = res.threadName;
                         }
                         return res.threadName;
                     });
@@ -482,8 +481,20 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         return JDWP.ThreadReference.ThreadGroup.processAsync(vm, this).thenApply(tg -> threadGroup = tg.group);
     }
 
-    public int frameCount() throws IncompatibleThreadStateException  {
+    private LocalCache frameCountCache() {
         LocalCache snapshot = localCache;
+        if (snapshot.frameCount != -1) {
+            return snapshot;
+        }
+        // A thread resume replaces localCache before sending Resume under this lock.
+        // On a miss, wait until the command has been sent before using the new cache.
+        synchronized (vm.state()) {
+            return localCache;
+        }
+    }
+
+    public int frameCount() throws IncompatibleThreadStateException  {
+        LocalCache snapshot = frameCountCache();
         try {
             if (snapshot.frameCount == -1) {
                 snapshot.frameCount = JDWP.ThreadReference.FrameCount
@@ -503,7 +514,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
 
     @SuppressWarnings("unused")
     public CompletableFuture<Integer> frameCountAsync() {
-        LocalCache snapshot = localCache;
+        LocalCache snapshot = frameCountCache();
         if (snapshot.frameCount != -1) {
             return CompletableFuture.completedFuture(snapshot.frameCount);
         }
@@ -516,7 +527,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
                     }
                     throw (RuntimeException)throwable;
                 })
-                .thenApply(res -> localCache.frameCount = res.frameCount);
+                .thenApply(res -> snapshot.frameCount = res.frameCount);
     }
 
     public List<StackFrame> frames() throws IncompatibleThreadStateException {
@@ -602,7 +613,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         }
     }
 
-    private synchronized CompletableFuture<List<StackFrame>> privateFramesAsync(int start, int length) {
+    private CompletableFuture<List<StackFrame>> privateFramesAsync(int start, int length) {
         LocalCache snapshot = localCache;
         try {
             List<StackFrame> frames = getCachedFrames(start, length, snapshot);
@@ -621,11 +632,17 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
                     }
                     throw (RuntimeException) throwable;
                 })
-                .thenApply(jdwpFrames -> cacheFrames(start, length, snapshot, jdwpFrames));
+                .thenApply(jdwpFrames -> {
+                    try {
+                        return cacheFrames(start, length, snapshot, jdwpFrames);
+                    } catch (IncompatibleThreadStateException e) {
+                        throw new CompletionException(e);
+                    }
+                });
     }
 
     private List<StackFrame> getCachedFrames(int start, int length, LocalCache snapshot) {
-        synchronized (this) {
+        synchronized (vm.state()) {
             // Lock must be held while creating stack frames so if that two threads
             // do this at the same time, one won't clobber the subset created by the other.
             if (snapshot.frames != null && isSubrange(snapshot, start, length)) {
@@ -642,8 +659,12 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         return null;
     }
 
-    private List<StackFrame> cacheFrames(int start, int length, LocalCache snapshot, JDWP.ThreadReference.Frames jdwpFrames) {
-        synchronized (this) {
+    private List<StackFrame> cacheFrames(int start, int length, LocalCache snapshot, JDWP.ThreadReference.Frames jdwpFrames)
+            throws IncompatibleThreadStateException {
+        synchronized (vm.state()) {
+            if (snapshot != localCache) {
+                throw new IncompatibleThreadStateException("Thread has been resumed");
+            }
             snapshot.frames = Arrays.stream(jdwpFrames.frames)
                     .map(jdwpFrame -> {
                         if (jdwpFrame.location == null) {
