@@ -40,6 +40,7 @@ package com.jetbrains.jdi;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 
 import com.sun.jdi.Field;
 import com.sun.jdi.Location;
@@ -138,6 +139,7 @@ public class EventRequestManagerImpl extends MirrorImpl
 
         volatile boolean isEnabled = false;
         volatile boolean deleted = false;
+        private CompletableFuture<JDWP.EventRequest.Set> pendingSet;
         byte suspendPolicy = JDWP.SuspendPolicy.ALL;
         private Map<Object, Object> clientProperties = null;
 
@@ -174,24 +176,42 @@ public class EventRequestManagerImpl extends MirrorImpl
             return EventRequestManagerImpl.this.requestList(eventCmd());
         }
 
-        /**
-         * delete the event request
-         */
         void delete() {
-            if (!deleted) {
-                requestList().remove(this);
-                disable(); /* must do BEFORE delete */
-                deleted = true;
+            if (prepareDelete(true)) {
+                clear();
             }
         }
 
         CompletableFuture<Void> deleteAsync() {
-            if (!deleted) {
-                requestList().remove(this);
-                return setEnabledAsync(false)
-                        .thenAccept(res -> deleted = true);
+            return prepareDelete(false) ? resultForCaller(clearAsync()) : CompletableFuture.completedFuture(null);
+        }
+
+        private boolean prepareDelete(boolean synchronous) {
+            CompletableFuture<?> setting;
+            synchronized (this) {
+                setting = isSetting() ? pendingSet : null;
+                if (setting != null || (synchronous && isEnabled)) {
+                    AsyncUtils.assertNotReaderThread();
+                }
+                if (!deleted) {
+                    deleted = true;
+                    requestList().remove(this);
+                }
             }
-            return CompletableFuture.completedFuture(null);
+            // Clear needs the ID from Set. A rejected Set has no request to clear.
+            if (setting != null) {
+                setting.exceptionally(failure -> null).join();
+            }
+            return isEnabled;
+        }
+
+        private boolean isSetting() {
+            return pendingSet != null && !pendingSet.isDone();
+        }
+
+        final CompletableFuture<Void> resultForCaller(CompletableFuture<Void> operation) {
+            // Isolate caller cancellation and keep caller continuations off the JDWP reader.
+            return operation.whenCompleteAsync((ignored, failure) -> {}, vm.targetVM().asyncExecutor);
         }
 
         public boolean isEnabled() {
@@ -206,33 +226,49 @@ public class EventRequestManagerImpl extends MirrorImpl
             setEnabled(false);
         }
 
-        public synchronized void setEnabled(boolean val) {
-            if (deleted) {
-                throw invalidState();
-            } else {
-                if (val != isEnabled) {
-                    if (isEnabled) {
-                        clear();
-                    } else {
-                        set();
-                    }
+        public void setEnabled(boolean val) {
+            CompletableFuture<?> setting;
+            synchronized (this) {
+                if (deleted) {
+                    throw invalidState();
                 }
+                if (!val || !isSetting()) {
+                    if (val != isEnabled) {
+                        if (val) {
+                            set();
+                        } else {
+                            clear();
+                        }
+                    }
+                    return;
+                }
+                setting = pendingSet;
+            }
+            try {
+                setting.join();
+            } catch (CompletionException e) {
+                if (e.getCause() instanceof RuntimeException failure) throw failure;
+                if (e.getCause() instanceof Error failure) throw failure;
+                throw e;
             }
         }
 
         public synchronized CompletableFuture<Void> setEnabledAsync(boolean val) {
             if (deleted) {
                 throw invalidState();
-            } else {
-                if (val != isEnabled) {
-                    if (isEnabled) {
-                        return clearAsync();
-                    } else {
-                        return setAsync();
-                    }
-                }
             }
-            return CompletableFuture.completedFuture(null);
+            if (val) {
+                CompletableFuture<JDWP.EventRequest.Set> setting;
+                if (isSetting()) {
+                    setting = pendingSet;
+                } else if (!isEnabled) {
+                    setting = setAsync();
+                } else {
+                    return CompletableFuture.completedFuture(null);
+                }
+                return resultForCaller(setting.thenRun(() -> {}));
+            }
+            return isEnabled ? resultForCaller(clearAsync()) : CompletableFuture.completedFuture(null);
         }
 
         public synchronized void addCountFilter(int count) {
@@ -272,13 +308,14 @@ public class EventRequestManagerImpl extends MirrorImpl
             isEnabled = true;
         }
 
-        synchronized CompletableFuture<Void> setAsync() {
+        synchronized CompletableFuture<JDWP.EventRequest.Set> setAsync() {
             JDWP.EventRequest.Set.Modifier[] mods = filters.toArray(new JDWP.EventRequest.Set.Modifier[0]);
-            return JDWP.EventRequest.Set.processAsync(vm, (byte) eventCmd(), suspendPolicy, mods)
-                    .thenAccept(res -> {
-                        id = res.requestID;
-                        isEnabled = true;
-                    });
+            // Keep the reply future itself: the reader can complete it before processAsync returns.
+            pendingSet = JDWP.EventRequest.Set.processAsync(vm, (byte) eventCmd(), suspendPolicy, mods, res -> {
+                id = res.requestID;
+                isEnabled = true;
+            });
+            return pendingSet;
         }
 
         synchronized void clear() {
@@ -356,7 +393,7 @@ public class EventRequestManagerImpl extends MirrorImpl
             filters.add(JDWP.EventRequest.Set.Modifier.ThreadOnly.create((ThreadReferenceImpl) thread));
             if (isEnabled()) {
                 //recreate the request
-                return CompletableFuture.allOf(clearAsync(), setAsync());
+                return resultForCaller(CompletableFuture.allOf(clearAsync(), setAsync()));
             }
             return CompletableFuture.completedFuture(null);
         }
@@ -373,7 +410,7 @@ public class EventRequestManagerImpl extends MirrorImpl
             });
             if (isEnabled()) {
                 //recreate the request
-                return CompletableFuture.allOf(clearAsync(), setAsync());
+                return resultForCaller(CompletableFuture.allOf(clearAsync(), setAsync()));
             }
             return CompletableFuture.completedFuture(null);
         }

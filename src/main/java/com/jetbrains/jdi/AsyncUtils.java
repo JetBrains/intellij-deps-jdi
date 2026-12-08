@@ -38,6 +38,12 @@ public class AsyncUtils {
         T get() throws Exception;
     }
 
+    static void assertNotReaderThread() {
+        if (Thread.currentThread() instanceof TargetVM.ReaderThread) {
+            throw new IllegalStateException("Cannot wait for a JDWP reply on the reader thread");
+        }
+    }
+
     public static class JDWPCompletableFuture<T> extends CompletableFuture<T> {
         @Override
         public <U> CompletableFuture<U> newIncompleteFuture() {
@@ -60,12 +66,6 @@ public class AsyncUtils {
         public T join() {
             assertNotReaderThread();
             return super.join();
-        }
-
-        private static void assertNotReaderThread() {
-            if (Thread.currentThread() instanceof TargetVM.ReaderThread) {
-                throw new IllegalStateException("Should not happen in JDWP reader thread");
-            }
         }
     }
 }

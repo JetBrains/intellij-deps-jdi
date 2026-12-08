@@ -333,7 +333,7 @@ public class TargetVM {
                 long start = System.currentTimeMillis();
                 packet.reply.thenRun(() -> {
                     long elapsed = System.currentTimeMillis() - start;
-                    request.completeAsync(() -> elapsed);
+                    request.completeAsync(() -> elapsed, asyncExecutor);
                 });
             }
         }
