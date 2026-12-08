@@ -73,7 +73,7 @@ publishing {
         MyPublication(MavenPublication) {
             artifactId = 'jb-jdi'
             groupId = 'org.jetbrains.intellij.deps'
-            version = '2.51'
+            version = '3.0'
             artifact tasks.jar
             artifact sourceJar
         }
