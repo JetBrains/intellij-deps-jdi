@@ -1123,7 +1123,10 @@ public abstract class ReferenceTypeImpl extends TypeImpl implements ReferenceTyp
                                     for (CompletableFuture<List<Location>> future : futures) {
                                         try {
                                             list.addAll(future.join());
-                                        } catch (Exception e) {
+                                        } catch (CompletionException e) {
+                                            if (!(e.getCause() instanceof AbsentInformationException)) {
+                                                throw e;
+                                            }
                                             someAbsent = true;
                                         }
                                     }
@@ -1209,7 +1212,10 @@ public abstract class ReferenceTypeImpl extends TypeImpl implements ReferenceTyp
                                         try {
                                             list.addAll(future.join());
                                             somePresent = true;
-                                        } catch (Exception e) {
+                                        } catch (CompletionException e) {
+                                            if (!(e.getCause() instanceof AbsentInformationException)) {
+                                                throw e;
+                                            }
                                             someAbsent = true;
                                         }
                                     }
