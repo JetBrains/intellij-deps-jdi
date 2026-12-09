@@ -61,6 +61,8 @@ class VMState {
      * is used to track whether there are pending resumes.
      */
     private final Set<Integer> pendingResumeCommands = Collections.synchronizedSet(new HashSet<>());
+    // Guarded by this. A Suspend reply can arrive after a later Resume has already completed.
+    private long resumeGeneration;
 
     // This is cached only while the VM is suspended
     private static class Cache {
@@ -112,6 +114,16 @@ class VMState {
         pendingResumeCommands.remove(id);
     }
 
+    synchronized long resumeGeneration() {
+        return resumeGeneration;
+    }
+
+    synchronized void freezeIfCurrent(long generation) {
+        if (resumeGeneration == generation) {
+            freeze();
+        }
+    }
+
     synchronized void freeze() {
         if (cache == null && (pendingResumeCommands.isEmpty())) {
             /*
@@ -144,6 +156,7 @@ class VMState {
      * resumed.
      */
     synchronized void thaw(ThreadReference resumingThread) {
+        resumeGeneration++;
         if (cache != null) {
             if ((vm.traceFlags & VirtualMachine.TRACE_OBJREFS) != 0) {
                 vm.printTrace("Clearing VM suspended cache");

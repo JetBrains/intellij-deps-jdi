@@ -506,18 +506,30 @@ public class VirtualMachineImpl extends MirrorImpl
 
     public void suspend() {
         validateVM();
+        long generation;
+        PacketStream stream;
+        synchronized (state) {
+            generation = state.resumeGeneration();
+            stream = JDWP.VirtualMachine.Suspend.enqueueCommand(vm);
+        }
         try {
-            JDWP.VirtualMachine.Suspend.process(vm);
+            JDWP.VirtualMachine.Suspend.waitForReply(vm, stream);
         } catch (JDWPException exc) {
             throw exc.toJDIException();
         }
-        notifySuspend();
+        state.freezeIfCurrent(generation);
     }
 
     @SuppressWarnings("unused")
     public CompletableFuture<Void> suspendAsync() {
         validateVM();
-        return JDWP.VirtualMachine.Suspend.processAsync(vm).thenAccept(suspend -> notifySuspend()).copy();
+        long generation;
+        CompletableFuture<JDWP.VirtualMachine.Suspend> suspended;
+        synchronized (state) {
+            generation = state.resumeGeneration();
+            suspended = JDWP.VirtualMachine.Suspend.processAsync(vm);
+        }
+        return suspended.thenAccept(ignored -> state.freezeIfCurrent(generation)).copy();
     }
 
     public void resume() {
