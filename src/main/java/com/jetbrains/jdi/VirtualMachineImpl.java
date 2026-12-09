@@ -517,7 +517,7 @@ public class VirtualMachineImpl extends MirrorImpl
     @SuppressWarnings("unused")
     public CompletableFuture<Void> suspendAsync() {
         validateVM();
-        return JDWP.VirtualMachine.Suspend.processAsync(vm).thenAccept(suspend -> notifySuspend());
+        return JDWP.VirtualMachine.Suspend.processAsync(vm).thenAccept(suspend -> notifySuspend()).copy();
     }
 
     public void resume() {
@@ -1708,7 +1708,7 @@ public class VirtualMachineImpl extends MirrorImpl
 
     @SuppressWarnings("unused")
     public CompletableFuture<Long> measureLatency() {
-        return target.measureLatency();
+        return target.measureLatency().copy();
     }
 
     TargetVM targetVM() {

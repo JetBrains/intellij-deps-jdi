@@ -120,32 +120,28 @@ class PacketStream {
         }
     }
 
-    // A non-null onReply runs on the reply processing thread after decoding. It must not block.
+    // With onReply, decoding and the callback run on the JDWP reader thread. Neither may block.
     <T> CompletableFuture<T> sendAndReadReply(Function<PacketStream, T> reader, Consumer<? super T> onReply) {
         // Register the handler before the reply can arrive on the reader thread.
-        CompletableFuture<T> reply = readReply(p -> {
-            T result = reader.apply(this);
-            if (onReply != null) {
+        CompletableFuture<T> reply;
+        if (onReply == null) {
+            reply = readReply(reader);
+        } else {
+            reply = pkt.reply.thenApply(p -> {
+                T result = processReply(reader, p);
                 onReply.accept(result);
-            }
-            return result;
-        });
+                return result;
+            });
+        }
         send();
         return reply;
     }
 
-    <T> CompletableFuture<T> readReply(Function<Packet, T> reader) {
-        //Packet processing have to be performed outside of the reader thread to avoid deadlocks
-        //but not for request set/clear commands
-        if ((pkt.cmdSet == JDWP.EventRequest.COMMAND_SET &&
-                (pkt.cmd == JDWP.EventRequest.Set.COMMAND || pkt.cmd == JDWP.EventRequest.Clear.COMMAND))) {
-            // read reply on the reader thread to have request id set/cleared asap
-            return pkt.reply.thenApply(p -> processReply(reader, p));
-        }
+    <T> CompletableFuture<T> readReply(Function<PacketStream, T> reader) {
         return pkt.reply.thenApplyAsync(p -> processReply(reader, p), vm.targetVM().asyncExecutor);
     }
 
-    private <T> T processReply(Function<Packet, T> reader, Packet p) {
+    private <T> T processReply(Function<PacketStream, T> reader, Packet p) {
         if (!p.replied) {
             throw new VMDisconnectedException();
         }
@@ -154,7 +150,7 @@ class PacketStream {
         } catch (JDWPException e) {
             throw e.toJDIException();
         }
-        return reader.apply(p);
+        return reader.apply(this);
     }
 
     void writeBoolean(boolean data) {

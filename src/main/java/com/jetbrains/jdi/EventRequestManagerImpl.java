@@ -328,8 +328,8 @@ public class EventRequestManagerImpl extends MirrorImpl
         }
 
         synchronized CompletableFuture<Void> clearAsync() {
-            return JDWP.EventRequest.Clear.processAsync(vm, (byte) eventCmd(), id)
-                    .thenAccept(__ -> isEnabled = false);
+            return JDWP.EventRequest.Clear.processAsync(vm, (byte) eventCmd(), id, __ -> isEnabled = false)
+                    .thenRun(() -> {});
         }
 
         /**

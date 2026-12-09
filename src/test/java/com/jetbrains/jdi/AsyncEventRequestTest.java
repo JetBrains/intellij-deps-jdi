@@ -101,6 +101,42 @@ class AsyncEventRequestTest {
     }
 
     @Test
+    void clearDisablesRequestBeforeTheNextEvent() throws Exception {
+        try (var connection = new JDWPTestConnection()) {
+            var vm = connection.attach();
+            var manager = vm.eventRequestManagerImpl();
+            var request = manager.createThreadStartRequest();
+            var enabled = manager.setEnabledAsync(request, true);
+            connection.reply(expectSet(connection), ints(REQUEST_ID));
+            enabled.get(TIMEOUT, TimeUnit.SECONDS);
+
+            connection.onCommand = clear -> {
+                connection.reply(clear, new byte[0]);
+                connection.threadStart(0, 51); // Unsolicited event following the Clear reply.
+                assertNotNull(assertDoesNotThrow(() -> vm.eventQueue().remove(TimeUnit.SECONDS.toMillis(TIMEOUT))));
+                assertFalse(request.isEnabled());
+            };
+            manager.setEnabledAsync(request, false).get(TIMEOUT, TimeUnit.SECONDS);
+        }
+    }
+
+    @Test
+    void replyHandlerSelectsReaderThread() throws Exception {
+        try (var connection = new JDWPTestConnection()) {
+            var vm = connection.attach();
+            var handled = JDWP.VirtualMachine.AllThreads.processAsync(vm,
+                    reply -> assertInstanceOf(TargetVM.ReaderThread.class, Thread.currentThread()));
+            connection.reply(connection.request(JDWP.VirtualMachine.COMMAND_SET, JDWP.VirtualMachine.AllThreads.COMMAND), ints(0));
+            handled.get(TIMEOUT, TimeUnit.SECONDS);
+
+            var clear = completionThread(JDWP.EventRequest.Clear.processAsync(vm, (byte) JDWP.EventKind.THREAD_START, REQUEST_ID));
+            connection.reply(expectClear(connection, JDWP.EventKind.THREAD_START), new byte[0]);
+            var worker = vm.targetVM().asyncExecutor.submit(Thread::currentThread).get(TIMEOUT, TimeUnit.SECONDS);
+            assertSame(worker, clear.get(TIMEOUT, TimeUnit.SECONDS));
+        }
+    }
+
+    @Test
     void repeatedEnableSharesSetAndDeleteSendsClearUntilOneSucceeds() throws Exception {
         try (var connection = new JDWPTestConnection()) {
             var vm = connection.attach();

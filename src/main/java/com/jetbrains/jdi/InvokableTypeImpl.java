@@ -161,7 +161,7 @@ abstract class InvokableTypeImpl extends ReferenceTypeImpl {
         List<? extends Value> arguments = method.validateAndPrepareArgumentsForInvoke(origArguments, options);
         ValueImpl[] args = arguments.toArray(new ValueImpl[0]);
         PacketStream stream = sendInvokeCommand(thread, method, args, options);
-        return readReply(stream)
+        CompletableFuture<Value> invocation = readReply(stream)
                 .exceptionally(throwable -> {
                     throwable = AsyncUtils.unwrap(throwable);
                     if (throwable instanceof IllegalThreadStateException) {
@@ -183,6 +183,7 @@ abstract class InvokableTypeImpl extends ReferenceTypeImpl {
                         return ret.getResult();
                     }
                 });
+        return invocation.copy();
     }
 
     @Override

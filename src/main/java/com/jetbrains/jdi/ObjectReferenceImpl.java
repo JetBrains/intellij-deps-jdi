@@ -521,7 +521,7 @@ public class ObjectReferenceImpl extends ValueImpl
         PacketStream stream =
                 sendInvokeCommand(thread, invokableReferenceType(method),
                         method, args, options);
-        return stream.readReply(packet -> new JDWP.ObjectReference.InvokeMethod(vm, stream))
+        CompletableFuture<Value> invocation = stream.readReply(packet -> new JDWP.ObjectReference.InvokeMethod(vm, stream))
                 .exceptionally(throwable -> {
                     throwable = AsyncUtils.unwrap(throwable);
                     if (throwable instanceof IllegalThreadStateException) {
@@ -543,6 +543,7 @@ public class ObjectReferenceImpl extends ValueImpl
                         return ret.returnValue;
                     }
                 });
+        return invocation.copy();
     }
 
     /* leave synchronized to keep count accurate */
