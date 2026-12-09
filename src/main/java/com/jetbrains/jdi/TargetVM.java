@@ -185,8 +185,6 @@ public class TargetVM {
                     System.err.println("Packet " + p.id + " returned failure = " + p.errorCode);
                 }*/
 
-                    vm.state().notifyCommandComplete(p.id);
-
                     synchronized(waitingQueue) {
                         p2 = waitingQueue.get(p.id);
                     }
@@ -200,7 +198,7 @@ public class TargetVM {
                     }
                     p2.errorCode = p.errorCode;
                     p2.data = p.data;
-                    p2.replied = true;
+                    vm.state().markReplyReceived(p2);
                     p2.notifyReplied();
 
                     // remove late to have more correct isIdle

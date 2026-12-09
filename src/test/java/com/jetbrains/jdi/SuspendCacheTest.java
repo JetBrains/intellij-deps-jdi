@@ -73,12 +73,9 @@ class SuspendCacheTest {
         connection.reply(vmRequest(JDWP.VirtualMachine.AllThreads.COMMAND), ints(0));
         assertTrue(await(threads).isEmpty());
 
-        connection.onCommand = request -> {
-            assertEquals(JDWP.VirtualMachine.COMMAND_SET, request.cmdSet);
-            assertEquals(JDWP.VirtualMachine.AllThreads.COMMAND, request.cmd);
-            connection.reply(request, oneThread());
-        };
-        assertEquals(1, await(vm.allThreadsAsync()).size(), "A thread started after Resume must be visible");
+        var updatedThreads = vm.allThreadsAsync();
+        connection.reply(vmRequest(JDWP.VirtualMachine.AllThreads.COMMAND), oneThread());
+        assertEquals(1, await(updatedThreads).size(), "A thread started after Resume must be visible");
     }
 
     @Test
@@ -90,9 +87,44 @@ class SuspendCacheTest {
 
         resume();
         suspend();
-        var secondStop = vm.allThreadsAsync();
+        assertAllThreadsCached();
+    }
+
+    @Test
+    void fastResumeReplyAllowsCachingAtNextSuspend() throws Exception {
+        suspend();
+        var originalHandler = connection.onCommand;
+        connection.onCommand = request -> {
+            assertEquals(JDWP.VirtualMachine.COMMAND_SET, request.cmdSet);
+            assertEquals(JDWP.VirtualMachine.Resume.COMMAND, request.cmd);
+            connection.reply(request, new byte[0]);
+            // The reader must process the Resume reply before writePacket returns.
+            assertDoesNotThrow(() -> await(JDWP.VirtualMachine.IDSizes.processAsync(vm)));
+        };
+        await(vm.resumeAsync());
+        connection.onCommand = originalHandler;
+        suspend();
+        assertAllThreadsCached();
+    }
+
+    @Test
+    void unrelatedReplyDoesNotEnableThreadCacheWhileResumeIsPending() throws Exception {
+        suspend();
+        var resumed = vm.resumeAsync();
+        var resumeRequest = vmRequest(JDWP.VirtualMachine.Resume.COMMAND);
+
+        await(JDWP.VirtualMachine.IDSizes.processAsync(vm));
+        vm.notifySuspend();
+        assertThreadListIsNotCached();
+
+        connection.reply(resumeRequest, new byte[0]);
+        await(resumed);
+    }
+
+    private void assertAllThreadsCached() throws Exception {
+        var threads = vm.allThreadsAsync();
         connection.reply(vmRequest(JDWP.VirtualMachine.AllThreads.COMMAND), oneThread());
-        assertEquals(thread.uniqueID(), await(secondStop).getFirst().uniqueID());
+        assertEquals(thread.uniqueID(), await(threads).getFirst().uniqueID());
 
         connection.onCommand = request -> fail("Cached allThreadsAsync() sent JDWP command " + request.cmdSet + "/" + request.cmd);
         assertEquals(thread.uniqueID(), await(vm.allThreadsAsync()).getFirst().uniqueID());

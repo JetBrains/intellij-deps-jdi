@@ -106,12 +106,12 @@ class VMState {
         return cache != null;
     }
 
-    /*
-     * A JDWP command has been completed (reply has been received).
-     * Update data that tracks pending resume commands.
-     */
-    void notifyCommandComplete(int id) {
-        pendingResumeCommands.remove(id);
+    // Publish the reply together with removing its ID so thawCommand cannot register it again.
+    void markReplyReceived(Packet packet) {
+        synchronized (pendingResumeCommands) {
+            pendingResumeCommands.remove(packet.id);
+            packet.replied = true;
+        }
     }
 
     synchronized long resumeGeneration() {
@@ -138,7 +138,12 @@ class VMState {
 
     synchronized PacketStream thawCommand(CommandSender sender) {
         PacketStream stream = sender.send();
-        pendingResumeCommands.add(stream.id());
+        // The reader may have completed the command before send() returned.
+        synchronized (pendingResumeCommands) {
+            if (!stream.pkt.replied) {
+                pendingResumeCommands.add(stream.id());
+            }
+        }
         thaw();
         return stream;
     }
