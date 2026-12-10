@@ -187,22 +187,24 @@ public class EventRequestManagerImpl extends MirrorImpl
         }
 
         private boolean prepareDelete(boolean synchronous) {
-            CompletableFuture<?> setting;
-            synchronized (this) {
-                setting = isSetting() ? pendingSet : null;
-                if (setting != null || (synchronous && isEnabled)) {
-                    AsyncUtils.assertNotReaderThread();
-                }
-                if (!deleted) {
-                    deleted = true;
-                    requestList().remove(this);
-                }
-            }
+            var setting = markDeleted(synchronous);
             // Clear needs the ID from Set. A rejected Set has no request to clear.
             if (setting != null) {
                 setting.exceptionally(failure -> null).join();
             }
             return isEnabled;
+        }
+
+        final synchronized CompletableFuture<?> markDeleted(boolean synchronous) {
+            var setting = isSetting() ? pendingSet : null;
+            if (setting != null || (synchronous && isEnabled)) {
+                AsyncUtils.assertNotReaderThread();
+            }
+            if (!deleted) {
+                deleted = true;
+                requestList().remove(this);
+            }
+            return setting;
         }
 
         private boolean isSetting() {
@@ -591,8 +593,29 @@ public class EventRequestManagerImpl extends MirrorImpl
 
     class MethodEntryRequestImpl extends ClassVisibleEventRequestImpl
                                  implements MethodEntryRequest {
+        private CompletableFuture<Void> deferredDelete;
+
         MethodEntryRequestImpl() {
             requestList().add(this);
+        }
+
+        @Override
+        synchronized CompletableFuture<Void> deleteAsync() {
+            if (deferredDelete == null) {
+                var setting = markDeleted(false);
+                if (setting == null) {
+                    return isEnabled ? resultForCaller(clearAsync()) : CompletableFuture.completedFuture(null);
+                }
+                // Pause can send VM.Suspend now. Send Clear off the reader once Set has published the ID.
+                deferredDelete = setting.exceptionally(failure -> null)
+                        .thenComposeAsync(ignored -> clearAfterSet(), vm.targetVM().asyncExecutor);
+            }
+            return resultForCaller(deferredDelete);
+        }
+
+        private synchronized CompletableFuture<Void> clearAfterSet() {
+            deferredDelete = null; // A later delete can retry Clear once it has been sent.
+            return isEnabled ? clearAsync() : CompletableFuture.completedFuture(null);
         }
 
         int eventCmd() {

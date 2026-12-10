@@ -1,6 +1,7 @@
 package com.jetbrains.jdi;
 
 import com.sun.jdi.InternalException;
+import com.sun.jdi.request.EventRequest;
 import com.sun.jdi.request.InvalidRequestStateException;
 import com.sun.jdi.request.StepRequest;
 import org.junit.jupiter.api.Test;
@@ -147,14 +148,14 @@ class AsyncEventRequestTest {
             var set = expectSet(connection);
             assertFalse(repeatedEnable.isDone());
 
-            var first = startBlockedCall(() -> manager.deleteEventRequestAsync(request));
+            var firstReply = assertTimeoutPreemptively(Duration.ofSeconds(TIMEOUT), () -> manager.deleteEventRequestAsync(request));
             assertFalse(manager.methodEntryRequests().contains(request));
             assertTrue(enabled.cancel(false));
             connection.reply(set, ints(REQUEST_ID));
             repeatedEnable.get(TIMEOUT, TimeUnit.SECONDS);
 
-            var firstReply = first.get(TIMEOUT, TimeUnit.SECONDS);
-            var firstClear = expectClear(connection, JDWP.EventKind.METHOD_ENTRY);
+            var firstClear = connection.request(JDWP.EventRequest.COMMAND_SET, JDWP.EventRequest.Clear.COMMAND);
+            assertClear(firstClear, JDWP.EventKind.METHOD_ENTRY, REQUEST_ID);
             var secondReply = manager.deleteEventRequestAsync(request);
             var secondClear = expectClear(connection, JDWP.EventKind.METHOD_ENTRY);
             assertFalse(firstReply.isDone());
@@ -170,6 +171,76 @@ class AsyncEventRequestTest {
                     assertThrows(ExecutionException.class, () -> firstReply.get(TIMEOUT, TimeUnit.SECONDS)).getCause());
             assertEquals(Future.State.SUCCESS, manager.deleteEventRequestAsync(request).state());
             assertThrows(InvalidRequestStateException.class, request::enable);
+            expectNoMoreCommands(connection, vm);
+        }
+    }
+
+    @Test
+    void pauseCanSuspendBeforeMethodEntrySetReplies() throws Exception {
+        try (var connection = new JDWPTestConnection()) {
+            var vm = connection.attach();
+            var manager = vm.eventRequestManagerImpl();
+            var request = manager.createMethodEntryRequest();
+            request.setSuspendPolicy(EventRequest.SUSPEND_EVENT_THREAD);
+            var enabled = manager.setEnabledAsync(request, true);
+            var set = expectSet(connection);
+
+            // IDEA's timeout expires before Set returns a request ID.
+            var deleted = assertTimeoutPreemptively(Duration.ofSeconds(TIMEOUT), () -> manager.deleteEventRequestAsync(request));
+            assertFalse(manager.methodEntryRequests().contains(request));
+            assertTrue(enabled.cancel(false));
+            assertTrue(deleted.cancel(false));
+            var repeatedDelete = manager.deleteEventRequestAsync(request);
+            var suspended = vm.suspendAsync();
+            connection.reply(connection.alreadyWritten(JDWP.VirtualMachine.COMMAND_SET, JDWP.VirtualMachine.Suspend.COMMAND), new byte[0]);
+            suspended.get(TIMEOUT, TimeUnit.SECONDS);
+
+            connection.reply(set, ints(REQUEST_ID));
+            var clear = connection.request(JDWP.EventRequest.COMMAND_SET, JDWP.EventRequest.Clear.COMMAND);
+            assertClear(clear, JDWP.EventKind.METHOD_ENTRY, REQUEST_ID);
+            assertNull(manager.request(JDWP.EventKind.METHOD_ENTRY, REQUEST_ID));
+            assertFalse(repeatedDelete.isDone());
+            connection.reply(clear, new byte[0]);
+            repeatedDelete.get(TIMEOUT, TimeUnit.SECONDS);
+            assertFalse(request.isEnabled());
+            expectNoMoreCommands(connection, vm);
+        }
+    }
+
+    @Test
+    void cancellingEnableAndDeleteStillClearsMethodEntryWithoutRetry() throws Exception {
+        try (var connection = new JDWPTestConnection()) {
+            var vm = connection.attach();
+            var manager = vm.eventRequestManagerImpl();
+            var request = manager.createMethodEntryRequest();
+            var enabled = manager.setEnabledAsync(request, true);
+            var set = expectSet(connection);
+            var deleted = assertTimeoutPreemptively(Duration.ofSeconds(TIMEOUT), () -> manager.deleteEventRequestAsync(request));
+
+            assertTrue(enabled.cancel(false));
+            assertTrue(deleted.cancel(false));
+            connection.reply(set, ints(REQUEST_ID));
+            var clear = connection.request(JDWP.EventRequest.COMMAND_SET, JDWP.EventRequest.Clear.COMMAND);
+            assertClear(clear, JDWP.EventKind.METHOD_ENTRY, REQUEST_ID);
+            connection.reply(clear, new byte[0]);
+            expectNoMoreCommands(connection, vm);
+            assertFalse(request.isEnabled());
+        }
+    }
+
+    @Test
+    void failedMethodEntrySetCompletesPendingDeleteWithoutClear() throws Exception {
+        try (var connection = new JDWPTestConnection()) {
+            var vm = connection.attach();
+            var manager = vm.eventRequestManagerImpl();
+            var request = manager.createMethodEntryRequest();
+            var enabled = manager.setEnabledAsync(request, true);
+            var set = expectSet(connection);
+            var deleted = assertTimeoutPreemptively(Duration.ofSeconds(TIMEOUT), () -> manager.deleteEventRequestAsync(request));
+
+            connection.reply(set, JDWP.Error.INTERNAL, new byte[0]);
+            assertThrows(ExecutionException.class, () -> enabled.get(TIMEOUT, TimeUnit.SECONDS));
+            deleted.get(TIMEOUT, TimeUnit.SECONDS);
             expectNoMoreCommands(connection, vm);
         }
     }
@@ -202,27 +273,26 @@ class AsyncEventRequestTest {
             manager.setEnabledAsync(old, true);
             var oldSet = expectSet(connection);
 
-            var deleting = vm.targetVM().asyncExecutor.submit(() -> manager.deleteEventRequestAsync(old));
+            var replacing = vm.targetVM().asyncExecutor.submit(() -> {
+                var deleted = manager.deleteEventRequestAsync(old);
+                var next = manager.createStepRequest(thread, StepRequest.STEP_LINE, StepRequest.STEP_OVER);
+                var enabled = manager.setEnabledAsync(next, true);
+                assertFalse(deleted.isDone());
+                return CompletableFuture.allOf(deleted, enabled, vm.resumeAsync());
+            });
             // The only executor worker is inside delete before the reader receives the Set reply.
             assertTimeoutPreemptively(Duration.ofSeconds(TIMEOUT), () -> {
                 while (manager.stepRequests().contains(old)) Thread.sleep(1);
             });
             connection.reply(oldSet, ints(REQUEST_ID));
-            var deleted = deleting.get(TIMEOUT, TimeUnit.SECONDS);
+            var replacement = replacing.get(TIMEOUT, TimeUnit.SECONDS);
             var clear = expectClear(connection, JDWP.EventKind.SINGLE_STEP);
-
-            var replacement = assertTimeoutPreemptively(Duration.ofSeconds(TIMEOUT), () -> {
-                var next = manager.createStepRequest(thread, StepRequest.STEP_LINE, StepRequest.STEP_OVER);
-                var enabled = manager.setEnabledAsync(next, true);
-                return CompletableFuture.allOf(enabled, vm.resumeAsync());
-            });
             var set = expectSet(connection);
             var resume = connection.request(JDWP.VirtualMachine.COMMAND_SET, JDWP.VirtualMachine.Resume.COMMAND);
-            assertFalse(deleted.isDone());
             connection.reply(clear, new byte[0]);
             connection.reply(set, ints(REQUEST_ID + 1));
             connection.reply(resume, new byte[0]);
-            CompletableFuture.allOf(deleted, replacement).get(TIMEOUT, TimeUnit.SECONDS);
+            replacement.get(TIMEOUT, TimeUnit.SECONDS);
         }
     }
 
@@ -372,10 +442,14 @@ class AsyncEventRequestTest {
 
     private static Packet expectClear(JDWPTestConnection connection, int eventKind, int requestId) {
         var clear = connection.alreadyWritten(JDWP.EventRequest.COMMAND_SET, JDWP.EventRequest.Clear.COMMAND);
+        assertClear(clear, eventKind, requestId);
+        return clear;
+    }
+
+    private static void assertClear(Packet clear, int eventKind, int requestId) {
         var data = ByteBuffer.wrap(clear.data);
         assertEquals(eventKind, data.get());
         assertEquals(requestId, data.getInt());
-        return clear;
     }
 
     private static void expectNoMoreCommands(JDWPTestConnection connection, VirtualMachineImpl vm) throws Exception {
