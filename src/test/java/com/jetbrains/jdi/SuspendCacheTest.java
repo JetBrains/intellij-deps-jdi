@@ -16,6 +16,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 import static com.jetbrains.jdi.JDWPTestConnection.TIMEOUT;
 import static com.jetbrains.jdi.JDWPTestConnection.ints;
@@ -159,7 +160,6 @@ class SuspendCacheTest {
         vm.notifySuspend();
         var depth = new AtomicInteger(11);
         var count = new FutureTask<>(frameCount);
-        var caller = Thread.ofPlatform().daemon().unstarted(count);
         connection.onCommand = packet -> {
             assertEquals(JDWP.ThreadReference.COMMAND_SET, packet.cmdSet);
             if (packet.cmd == JDWP.ThreadReference.FrameCount.COMMAND) {
@@ -167,9 +167,7 @@ class SuspendCacheTest {
                 return;
             }
             assertEquals(JDWP.ThreadReference.Resume.COMMAND, packet.cmd);
-            // The debugger has reset the thread cache, but the target has not received Resume yet.
-            caller.start();
-            waitForCountOrResumeLock(count, caller);
+            readDuringResumeWrite(count);
             depth.set(2); // The target resumes and immediately hits the next breakpoint.
             connection.reply(packet, new byte[0]);
         };
@@ -180,15 +178,79 @@ class SuspendCacheTest {
         assertEquals(2, await(thread.frameCountAsync()));
     }
 
-    private static void waitForCountOrResumeLock(Future<?> count, Thread caller) {
+    @Test
+    void statusDuringThreadResumeDoesNotStaySuspended() throws Exception {
+        checkStatusDuringThreadResume(thread::isSuspended);
+    }
+
+    @Test
+    void asyncStatusDuringThreadResumeDoesNotStaySuspended() throws Exception {
+        checkStatusDuringThreadResume(() -> await(thread.isSuspendedAsync()));
+    }
+
+    private void checkStatusDuringThreadResume(Callable<Boolean> isSuspended) throws Exception {
+        var suspendStatus = new AtomicInteger(JDWP.SuspendStatus.SUSPEND_STATUS_SUSPENDED);
+        var statusRequests = new AtomicInteger();
+        var read = new FutureTask<>(isSuspended);
+        connection.onCommand = packet -> {
+            assertEquals(JDWP.ThreadReference.COMMAND_SET, packet.cmdSet);
+            if (packet.cmd == JDWP.ThreadReference.Status.COMMAND) {
+                statusRequests.incrementAndGet();
+                connection.reply(packet, ints(JDWP.ThreadStatus.RUNNING, suspendStatus.get()));
+                return;
+            }
+            assertEquals(JDWP.ThreadReference.Resume.COMMAND, packet.cmd);
+            readDuringResumeWrite(read);
+            suspendStatus.set(0);
+            connection.reply(packet, new byte[0]);
+        };
+
+        assertTrue(isSuspended.call());
+        assertTrue(isSuspended.call());
+        assertEquals(1, statusRequests.get(), "Suspended status should be cached");
+        await(thread.resumeAsync());
+        await(read);
+        assertFalse(isSuspended.call(), "Thread must be running after Resume");
+    }
+
+    @Test
+    void lateStatusReplyDoesNotCacheSuspendedAfterResume() throws Exception {
+        checkLateStatusReplyAfterResume(() -> inBackground(thread::isSuspended));
+    }
+
+    @Test
+    void lateAsyncStatusReplyDoesNotCacheSuspendedAfterResume() throws Exception {
+        checkLateStatusReplyAfterResume(thread::isSuspendedAsync);
+    }
+
+    private void checkLateStatusReplyAfterResume(Supplier<Future<Boolean>> isSuspended) throws Exception {
+        var oldStatus = isSuspended.get();
+        var oldRequest = connection.request(JDWP.ThreadReference.COMMAND_SET, JDWP.ThreadReference.Status.COMMAND);
+        var resumed = thread.resumeAsync();
+        var resumeRequest = threadRequest(JDWP.ThreadReference.Resume.COMMAND);
+
+        connection.reply(oldRequest, ints(JDWP.ThreadStatus.RUNNING, JDWP.SuspendStatus.SUSPEND_STATUS_SUSPENDED));
+        connection.reply(resumeRequest, new byte[0]);
+        assertTrue(await(oldStatus));
+        await(resumed);
+
+        var currentStatus = isSuspended.get();
+        var currentRequest = connection.request(JDWP.ThreadReference.COMMAND_SET, JDWP.ThreadReference.Status.COMMAND);
+        connection.reply(currentRequest, ints(JDWP.ThreadStatus.RUNNING, 0));
+        assertFalse(await(currentStatus));
+    }
+
+    // Start the read after the debugger reset the cache but before the target receives Resume.
+    private static void readDuringResumeWrite(FutureTask<?> read) {
+        var caller = Thread.ofPlatform().daemon().start(read);
         var threads = ManagementFactory.getThreadMXBean();
         long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(TIMEOUT);
-        while (!count.isDone()) {
+        while (!read.isDone()) {
             var info = threads.getThreadInfo(caller.threadId());
             if (info != null && info.getLockOwnerId() == Thread.currentThread().threadId()) {
                 return;
             }
-            assertTrue(System.nanoTime() - deadline < 0, "FrameCount neither completed nor waited for Resume");
+            assertTrue(System.nanoTime() - deadline < 0, "Read neither completed nor waited for Resume");
             Thread.yield();
         }
     }

@@ -104,7 +104,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
     // the thread is resumed, we abandon the current cache object and
     // create a new initialized one.
     private static class LocalCache {
-        JDWP.ThreadReference.Status status = null;
+        volatile JDWP.ThreadReference.Status status = null;
         List<StackFrame> frames = null;
         int framesStart = -1;
         int framesLength = 0;
@@ -141,6 +141,13 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
 
     private void resetLocalCache() {
         localCache = new LocalCache();
+    }
+
+    private LocalCache localCacheOnMiss() {
+        // Thread.Resume replaces localCache before sending the command under this lock.
+        synchronized (vm.state()) {
+            return localCache;
+        }
     }
 
     // This is cached only while all threads in the VM are suspended
@@ -354,8 +361,13 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
         }
     }
 
-    private JDWP.ThreadReference.Status jdwpStatus() {
+    private LocalCache statusCache() {
         LocalCache snapshot = localCache;
+        return snapshot.status != null ? snapshot : localCacheOnMiss();
+    }
+
+    private JDWP.ThreadReference.Status jdwpStatus() {
+        LocalCache snapshot = statusCache();
         JDWP.ThreadReference.Status myStatus = snapshot.status;
         try {
             if (myStatus == null) {
@@ -372,7 +384,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
     }
 
     private CompletableFuture<JDWP.ThreadReference.Status> jdwpStatusAsync() {
-        LocalCache snapshot = localCache;
+        LocalCache snapshot = statusCache();
         JDWP.ThreadReference.Status myStatus = snapshot.status;
         if (myStatus != null) {
             return CompletableFuture.completedFuture(myStatus);
@@ -483,14 +495,7 @@ public class ThreadReferenceImpl extends ObjectReferenceImpl
 
     private LocalCache frameCountCache() {
         LocalCache snapshot = localCache;
-        if (snapshot.frameCount != -1) {
-            return snapshot;
-        }
-        // A thread resume replaces localCache before sending Resume under this lock.
-        // On a miss, wait until the command has been sent before using the new cache.
-        synchronized (vm.state()) {
-            return localCache;
-        }
+        return snapshot.frameCount != -1 ? snapshot : localCacheOnMiss();
     }
 
     public int frameCount() throws IncompatibleThreadStateException  {
