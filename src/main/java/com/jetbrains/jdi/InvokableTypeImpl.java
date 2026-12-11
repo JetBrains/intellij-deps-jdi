@@ -160,7 +160,13 @@ abstract class InvokableTypeImpl extends ReferenceTypeImpl {
         validateMethodInvocation(method);
         List<? extends Value> arguments = method.validateAndPrepareArgumentsForInvoke(origArguments, options);
         ValueImpl[] args = arguments.toArray(new ValueImpl[0]);
-        PacketStream stream = sendInvokeCommand(thread, method, args, options);
+        VMState state = vm.state();
+        PacketStream stream;
+        long generation;
+        synchronized (state) {
+            stream = sendInvokeCommand(thread, method, args, options);
+            generation = state.resumeGeneration(); // Sending the invoke advances the generation.
+        }
         CompletableFuture<Value> invocation = readReply(stream)
                 .exceptionally(throwable -> {
                     throwable = AsyncUtils.unwrap(throwable);
@@ -170,12 +176,8 @@ abstract class InvokableTypeImpl extends ReferenceTypeImpl {
                     throw (RuntimeException) throwable;
                 })
                 .thenApply(ret -> {
-                    /*
-                     * There is an implict VM-wide suspend at the conclusion
-                     * of a normal (non-single-threaded) method invoke
-                     */
                     if ((options & ClassType.INVOKE_SINGLE_THREADED) == 0) {
-                        vm.notifySuspend();
+                        state.freezeIfCurrent(generation);
                     }
                     if (ret.getException() != null) {
                         throw new CompletionException(new InvocationException(ret.getException()));

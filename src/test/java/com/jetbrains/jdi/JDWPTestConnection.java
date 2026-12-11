@@ -90,6 +90,10 @@ final class JDWPTestConnection extends Connection implements AutoCloseable {
         incoming.add(event.toByteArray());
     }
 
+    static byte[] voidInvokeReply() {
+        return ByteBuffer.allocate(2 + Long.BYTES).put((byte) JDWP.Tag.VOID).put((byte) JDWP.Tag.OBJECT).putLong(0).array();
+    }
+
     static byte[] ints(int... values) {
         ByteBuffer buffer = ByteBuffer.allocate(Integer.BYTES * values.length);
         for (int value : values) {

@@ -4,13 +4,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import static com.jetbrains.jdi.JDWPTestConnection.TIMEOUT;
 import static com.jetbrains.jdi.JDWPTestConnection.ints;
+import static com.jetbrains.jdi.JDWPTestConnection.voidInvokeReply;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -55,10 +55,6 @@ class AsyncCancellationTest {
         var invoked = object.invokeMethodAsync(vm.threadMirror(3), method, List.of(), 0);
         var request = connection.alreadyWritten(JDWP.ObjectReference.COMMAND_SET, JDWP.ObjectReference.InvokeMethod.COMMAND);
         assertSuspendReplyAppliedAfterCancellation(invoked, request, voidInvokeReply());
-    }
-
-    private static byte[] voidInvokeReply() {
-        return ByteBuffer.allocate(2 + Long.BYTES).put((byte) JDWP.Tag.VOID).put((byte) JDWP.Tag.OBJECT).putLong(0).array();
     }
 
     private void assertSuspendReplyAppliedAfterCancellation(CompletableFuture<?> operation, Packet request, byte[] reply) throws Exception {

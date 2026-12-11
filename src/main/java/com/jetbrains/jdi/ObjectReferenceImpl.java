@@ -518,9 +518,14 @@ public class ObjectReferenceImpl extends ValueImpl
         List<Value> arguments = method.validateAndPrepareArgumentsForInvoke(origArguments, options);
 
         ValueImpl[] args = arguments.toArray(new ValueImpl[0]);
-        PacketStream stream =
-                sendInvokeCommand(thread, invokableReferenceType(method),
-                        method, args, options);
+        ClassTypeImpl refType = invokableReferenceType(method);
+        VMState state = vm.state();
+        PacketStream stream;
+        long generation;
+        synchronized (state) {
+            stream = sendInvokeCommand(thread, refType, method, args, options);
+            generation = state.resumeGeneration(); // Sending the invoke advances the generation.
+        }
         CompletableFuture<Value> invocation = stream.readReply(packet -> new JDWP.ObjectReference.InvokeMethod(vm, stream))
                 .exceptionally(throwable -> {
                     throwable = AsyncUtils.unwrap(throwable);
@@ -530,12 +535,8 @@ public class ObjectReferenceImpl extends ValueImpl
                     throw (RuntimeException) throwable;
                 })
                 .thenApply(ret -> {
-                    /*
-                     * There is an implict VM-wide suspend at the conclusion
-                     * of a normal (non-single-threaded) method invoke
-                     */
-                    if ((options & ClassType.INVOKE_SINGLE_THREADED) == 0) {
-                        vm.notifySuspend();
+                    if ((options & INVOKE_SINGLE_THREADED) == 0) {
+                        state.freezeIfCurrent(generation);
                     }
                     if (ret.exception != null) {
                         throw new CompletionException(new InvocationException(ret.exception));

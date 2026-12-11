@@ -10,7 +10,9 @@ import java.lang.management.ManagementFactory;
 import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
@@ -20,6 +22,7 @@ import java.util.function.Supplier;
 
 import static com.jetbrains.jdi.JDWPTestConnection.TIMEOUT;
 import static com.jetbrains.jdi.JDWPTestConnection.ints;
+import static com.jetbrains.jdi.JDWPTestConnection.voidInvokeReply;
 import static org.junit.jupiter.api.Assertions.*;
 
 class SuspendCacheTest {
@@ -53,6 +56,37 @@ class SuspendCacheTest {
         }));
         await(suspended);
         await(resumed);
+        assertThreadListIsNotCached();
+    }
+
+    @Test
+    void cancelledStaticInvokeDoesNotCacheThreadsAfterResume() throws Exception {
+        vm.notifySuspend();
+        var type = vm.classType(1);
+        var method = MethodImpl.createMethodImpl(vm, type, 2, "run", "()V", null, VMModifiers.STATIC);
+        var invoked = type.invokeMethodAsync(thread, method, List.of(), 0);
+        var request = connection.alreadyWritten(JDWP.ClassType.COMMAND_SET, JDWP.ClassType.InvokeMethod.COMMAND);
+        assertLateInvokeDoesNotCacheThreads(invoked, request);
+    }
+
+    @Test
+    void cancelledInstanceInvokeDoesNotCacheThreadsAfterResume() throws Exception {
+        vm.notifySuspend();
+        var type = vm.classType(1);
+        var object = vm.objectMirror(4);
+        object.setType(type);
+        var method = MethodImpl.createMethodImpl(vm, type, 2, "run", "()V", null, 0);
+        var invoked = object.invokeMethodAsync(thread, method, List.of(), 0);
+        var request = connection.alreadyWritten(JDWP.ObjectReference.COMMAND_SET, JDWP.ObjectReference.InvokeMethod.COMMAND);
+        assertLateInvokeDoesNotCacheThreads(invoked, request);
+    }
+
+    private void assertLateInvokeDoesNotCacheThreads(CompletableFuture<?> invoked, Packet request) throws Exception {
+        assertTrue(invoked.cancel(false));
+        resume();
+        connection.reply(request, voidInvokeReply());
+        // Wait for the async worker to process the invoke reply before reading the thread list.
+        await(JDWP.VirtualMachine.IDSizes.processAsync(vm));
         assertThreadListIsNotCached();
     }
 
