@@ -38,11 +38,13 @@
 package com.jetbrains.jdi;
 
 import java.io.IOException;
+import java.net.Socket;
 import java.util.Map;
 
 import com.sun.jdi.VirtualMachine;
 import com.sun.jdi.connect.Connector;
 import com.sun.jdi.connect.IllegalConnectorArgumentsException;
+import com.sun.jdi.connect.spi.ClosedConnectionException;
 
 /*
  * An AttachingConnector that uses the SocketTransportService
@@ -85,12 +87,68 @@ public class SocketAttachingConnector extends GenericAttachingConnector {
         attach(Map<String, ? extends Connector.Argument> arguments)
         throws IOException, IllegalConnectorArgumentsException
     {
+        return super.attach(address(arguments), arguments);
+    }
+
+    private String address(Map<String, ? extends Connector.Argument> arguments) throws IllegalConnectorArgumentsException {
         String host = argument(ARG_HOST, arguments).value();
         if (host.length() > 0) {
             host = host + ":";
         }
-        String address = host + argument(ARG_PORT, arguments).value();
-        return super.attach(address, arguments);
+        return host + argument(ARG_PORT, arguments).value();
+    }
+
+    /** Attaches to the target VM. Cancellation closes the socket until this method hands it to the VM. */
+    public VirtualMachine attach(Map<String, ? extends Connector.Argument> arguments, AttachCancellation cancellation)
+        throws IOException, IllegalConnectorArgumentsException
+    {
+        String address = address(arguments);
+        int timeout = timeout(arguments);
+        Socket socket = cancellation.start();
+        VirtualMachine vm;
+        boolean cancelled;
+        try {
+            var transport = (SocketTransportService)transportService;
+            var connection = transport.attach(address, timeout, 0, socket);
+            vm = VirtualMachineManagerImpl.virtualMachineManager().createVirtualMachine(connection);
+        } finally {
+            cancelled = cancellation.finish();
+        }
+        if (cancelled) {
+            throw new ClosedConnectionException();
+        }
+        return vm;
+    }
+
+    /** Controls one socket attach. A caller can cancel it from another thread, even before the attach starts. */
+    public static final class AttachCancellation {
+        private Socket socket;
+        private boolean cancelled;
+        private boolean started;
+
+        public synchronized void cancel() throws IOException {
+            cancelled = true;
+            if (socket != null) {
+                socket.close();
+            }
+        }
+
+        private synchronized Socket start() throws ClosedConnectionException {
+            if (cancelled) {
+                throw new ClosedConnectionException();
+            }
+            if (started) {
+                throw new IllegalStateException("Attach cancellation already used");
+            }
+            started = true;
+            socket = new Socket();
+            return socket;
+        }
+
+        private synchronized boolean finish() {
+            socket = null;
+            return cancelled;
+        }
     }
 
     public String name() {

@@ -119,13 +119,13 @@ public class GenericAttachingConnector
     public VirtualMachine attach(String address, Map<String, ? extends Connector.Argument> args)
         throws IOException, IllegalConnectorArgumentsException
     {
-        String ts  = argument(ARG_TIMEOUT, args).value();
-        int timeout = 0;
-        if (ts.length() > 0) {
-            timeout = Integer.decode(ts);
-        }
-        Connection connection = transportService.attach(address, timeout, 0);
+        Connection connection = transportService.attach(address, timeout(args), 0);
         return VirtualMachineManagerImpl.virtualMachineManager().createVirtualMachine(connection);
+    }
+
+    int timeout(Map<String, ? extends Connector.Argument> args) throws IllegalConnectorArgumentsException {
+        String value = argument(ARG_TIMEOUT, args).value();
+        return value.isEmpty() ? 0 : Integer.decode(value);
     }
 
     /**

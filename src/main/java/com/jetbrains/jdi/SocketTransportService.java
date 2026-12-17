@@ -256,6 +256,12 @@ public class SocketTransportService extends TransportService {
     public Connection attach(String address, long attachTimeout, long handshakeTimeout)
         throws IOException {
 
+        return attach(address, attachTimeout, handshakeTimeout, new Socket());
+    }
+
+    Connection attach(String address, long attachTimeout, long handshakeTimeout, Socket s)
+        throws IOException {
+
         if (address == null) {
             throw new NullPointerException("address is null");
         }
@@ -271,7 +277,6 @@ public class SocketTransportService extends TransportService {
         InetSocketAddress sa = new InetSocketAddress(hostPort.host == null
                                                      ? InetAddress.getLoopbackAddress().getHostAddress()
                                                      : hostPort.host, hostPort.port);
-        Socket s = new Socket();
         try {
             s.connect(sa, (int)attachTimeout);
         } catch (SocketTimeoutException exc) {
