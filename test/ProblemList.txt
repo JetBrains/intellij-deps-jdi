@@ -21,3 +21,4 @@ com/sun/jdi/connect/spi/JdiLoadedByCustomLoader.java
 
 com/sun/jdi/FinalizerTest.java 8343606 generic-all
 com/sun/jdi/SetLocalWhileThreadInNative.java JBR-8537 generic-all
+vmTestbase/nsk/jdi/MethodExitRequest/addClassFilter_rt/filter_rt001/TestDescription.java 8367318 generic-all
