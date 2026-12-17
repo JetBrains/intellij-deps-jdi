@@ -206,77 +206,79 @@ public class VirtualMachineImpl extends MirrorImpl
          */
         target = new TargetVM(this, connection);
 
-        /*
-         * Set up a thread to handle events processed internally
-         * the JDI implementation.
-         */
+        // Queue early events, but start the handler only after successful initialization.
         EventQueueImpl internalEventQueue = new EventQueueImpl(this, target);
-        new InternalEventHandler(this, internalEventQueue);
         /*
          * Initialize client access to event setting and handling
          */
         eventQueue = new EventQueueImpl(this, target);
         eventRequestManager = new EventRequestManagerImpl(this);
 
-        target.start();
-
-        /*
-         * Many ids are variably sized, depending on target VM.
-         * Find out the sizes right away.
-         */
-        JDWP.VirtualMachine.IDSizes idSizes;
         try {
-            idSizes = JDWP.VirtualMachine.IDSizes.process(vm);
-        } catch (JDWPException exc) {
-            throw exc.toJDIException();
+            target.start();
+
+            /*
+             * Many ids are variably sized, depending on target VM.
+             * Find out the sizes right away.
+             */
+            JDWP.VirtualMachine.IDSizes idSizes;
+            try {
+                idSizes = JDWP.VirtualMachine.IDSizes.process(vm);
+            } catch (JDWPException exc) {
+                throw exc.toJDIException();
+            }
+            sizeofFieldRef  = idSizes.fieldIDSize;
+            sizeofMethodRef = idSizes.methodIDSize;
+            sizeofObjectRef = idSizes.objectIDSize;
+            sizeofClassRef = idSizes.referenceTypeIDSize;
+            sizeofFrameRef  = idSizes.frameIDSize;
+            sizeofModuleRef = idSizes.objectIDSize;
+
+            /**
+             * Set up requests needed by internal event handler.
+             * Make sure they are distinguished by creating them with
+             * an internal event request manager.
+             *
+             * Warning: create events only with SUSPEND_NONE policy.
+             * In the current implementation other policies will not
+             * be handled correctly when the event comes in. (notfiySuspend()
+             * will not be properly called, and if the event is combined
+             * with external events in the same set, suspend policy is not
+             * correctly determined for the internal vs. external event sets)
+             */
+            internalEventRequestManager = new EventRequestManagerImpl(this);
+            EventRequest er = internalEventRequestManager.createClassPrepareRequest();
+            er.setSuspendPolicy(EventRequest.SUSPEND_NONE);
+            internalEventRequestManager.setEnabledAsync(er, true);
+            er = internalEventRequestManager.createClassUnloadRequest();
+            er.setSuspendPolicy(EventRequest.SUSPEND_NONE);
+            internalEventRequestManager.setEnabledAsync(er, true);
+
+            theBooleanType = new BooleanTypeImpl(this);
+            theByteType = new ByteTypeImpl(this);
+            theCharType = new CharTypeImpl(this);
+            theShortType = new ShortTypeImpl(this);
+            theIntegerType = new IntegerTypeImpl(this);
+            theLongType = new LongTypeImpl(this);
+            theFloatType = new FloatTypeImpl(this);
+            theDoubleType = new DoubleTypeImpl(this);
+
+            theVoidType = new VoidTypeImpl(this);
+
+            voidVal = new VoidValueImpl(this);
+            trueValue = new BooleanValueImpl(this, true);
+            falseValue = new BooleanValueImpl(this, false);
+
+            /*
+             * Tell other threads, notably TargetVM, that initialization
+             * is complete.
+             */
+            notifyInitCompletion();
+            new InternalEventHandler(this, internalEventQueue);
+        } catch (Throwable failure) {
+            target.stopListening();
+            throw failure;
         }
-        sizeofFieldRef  = idSizes.fieldIDSize;
-        sizeofMethodRef = idSizes.methodIDSize;
-        sizeofObjectRef = idSizes.objectIDSize;
-        sizeofClassRef = idSizes.referenceTypeIDSize;
-        sizeofFrameRef  = idSizes.frameIDSize;
-        sizeofModuleRef = idSizes.objectIDSize;
-
-        /**
-         * Set up requests needed by internal event handler.
-         * Make sure they are distinguished by creating them with
-         * an internal event request manager.
-         *
-         * Warning: create events only with SUSPEND_NONE policy.
-         * In the current implementation other policies will not
-         * be handled correctly when the event comes in. (notfiySuspend()
-         * will not be properly called, and if the event is combined
-         * with external events in the same set, suspend policy is not
-         * correctly determined for the internal vs. external event sets)
-         */
-        internalEventRequestManager = new EventRequestManagerImpl(this);
-        EventRequest er = internalEventRequestManager.createClassPrepareRequest();
-        er.setSuspendPolicy(EventRequest.SUSPEND_NONE);
-        internalEventRequestManager.setEnabledAsync(er, true);
-        er = internalEventRequestManager.createClassUnloadRequest();
-        er.setSuspendPolicy(EventRequest.SUSPEND_NONE);
-        internalEventRequestManager.setEnabledAsync(er, true);
-
-        theBooleanType = new BooleanTypeImpl(this);
-        theByteType = new ByteTypeImpl(this);
-        theCharType = new CharTypeImpl(this);
-        theShortType = new ShortTypeImpl(this);
-        theIntegerType = new IntegerTypeImpl(this);
-        theLongType = new LongTypeImpl(this);
-        theFloatType = new FloatTypeImpl(this);
-        theDoubleType = new DoubleTypeImpl(this);
-
-        theVoidType = new VoidTypeImpl(this);
-
-        voidVal = new VoidValueImpl(this);
-        trueValue = new BooleanValueImpl(this, true);
-        falseValue = new BooleanValueImpl(this, false);
-
-        /*
-         * Tell other threads, notably TargetVM, that initialization
-         * is complete.
-         */
-        notifyInitCompletion();
     }
 
     EventRequestManagerImpl getInternalEventRequestManager() {

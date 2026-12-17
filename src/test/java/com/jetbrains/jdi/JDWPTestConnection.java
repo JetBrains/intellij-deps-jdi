@@ -17,6 +17,7 @@ final class JDWPTestConnection extends Connection implements AutoCloseable {
 
     private final BlockingQueue<byte[]> incoming = new LinkedBlockingQueue<>();
     private final BlockingQueue<Packet> outgoing = new LinkedBlockingQueue<>();
+    Consumer<Packet> onIDSizes = packet -> reply(packet, ints(8, 8, 8, 8, 8));
     Consumer<Packet> onCommand = outgoing::add;
     private volatile boolean open = true;
     private int internalRequests;
@@ -38,7 +39,7 @@ final class JDWPTestConnection extends Connection implements AutoCloseable {
     public void writePacket(byte[] data) throws IOException {
         Packet packet = Packet.fromByteArray(data);
         if (packet.cmdSet == JDWP.VirtualMachine.COMMAND_SET && packet.cmd == JDWP.VirtualMachine.IDSizes.COMMAND) {
-            reply(packet, ints(8, 8, 8, 8, 8));
+            onIDSizes.accept(packet);
             return;
         }
         boolean eventRequest = packet.cmdSet == JDWP.EventRequest.COMMAND_SET;
@@ -80,12 +81,20 @@ final class JDWPTestConnection extends Connection implements AutoCloseable {
     }
 
     void threadStart(int requestId, long threadId) {
+        threadEvent(JDWP.EventKind.THREAD_START, JDWP.SuspendPolicy.NONE, requestId, threadId);
+    }
+
+    void vmStart(long threadId) {
+        threadEvent(JDWP.EventKind.VM_START, JDWP.SuspendPolicy.ALL, 0, threadId);
+    }
+
+    private void threadEvent(int kind, int suspendPolicy, int requestId, long threadId) {
         Packet event = new Packet();
         event.cmdSet = JDWP.Event.COMMAND_SET;
         event.cmd = JDWP.Event.Composite.COMMAND;
         event.data = ByteBuffer.allocate(1 + 4 + 1 + 4 + 8)
-                .put((byte) JDWP.SuspendPolicy.NONE).putInt(1)
-                .put((byte) JDWP.EventKind.THREAD_START).putInt(requestId).putLong(threadId)
+                .put((byte) suspendPolicy).putInt(1)
+                .put((byte) kind).putInt(requestId).putLong(threadId)
                 .array();
         incoming.add(event.toByteArray());
     }
